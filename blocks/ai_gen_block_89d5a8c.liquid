@@ -1,0 +1,592 @@
+{% doc %}
+  @prompt
+    just like uploaded image, create a left block consisting of my image and right block consisting of heading, description, 4 points with resizable images and a title and description.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-two-column-layout-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.section_padding }}px;
+    border-radius: {{ block.settings.border_radius }}px;
+  }
+
+  .ai-two-column-container-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: {{ block.settings.column_gap }}px;
+    align-items: center;
+  }
+
+  .ai-two-column-left-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-two-column-image-wrapper-{{ ai_gen_id }} {
+    width: 100%;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-two-column-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+
+  .ai-two-column-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-two-column-image-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 300px;
+    max-height: 300px;
+  }
+
+  .ai-two-column-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ai-two-column-right-{{ ai_gen_id }} {
+    padding: {{ block.settings.content_padding }}px;
+  }
+
+  .ai-two-column-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0 0 {{ block.settings.heading_margin }}px;
+    line-height: 1.2;
+  }
+
+  .ai-two-column-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.description_color }};
+    margin: 0 0 {{ block.settings.description_margin }}px;
+    line-height: 1.6;
+  }
+
+  .ai-two-column-points-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.points_gap }}px;
+  }
+
+  .ai-two-column-point-{{ ai_gen_id }} {
+    display: flex;
+    align-items: flex-start;
+    gap: {{ block.settings.point_icon_gap }}px;
+  }
+
+  .ai-two-column-point-icon-wrapper-{{ ai_gen_id }} {
+    flex-shrink: 0;
+    width: {{ block.settings.point_icon_size }}px;
+    height: {{ block.settings.point_icon_size }}px;
+    border-radius: {{ block.settings.point_icon_border_radius }}px;
+    overflow: hidden;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-two-column-point-icon-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-two-column-point-icon-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-two-column-point-icon-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+  }
+
+  .ai-two-column-point-content-{{ ai_gen_id }} {
+    flex: 1;
+  }
+
+  .ai-two-column-point-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.point_title_size }}px;
+    color: {{ block.settings.point_title_color }};
+    margin: 0 0 {{ block.settings.point_title_margin }}px;
+    font-weight: 600;
+  }
+
+  .ai-two-column-point-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.point_description_size }}px;
+    color: {{ block.settings.point_description_color }};
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-two-column-container-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: {{ block.settings.mobile_gap }}px;
+    }
+
+    .ai-two-column-heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.8);
+    }
+
+    .ai-two-column-description-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.description_size }}px * 0.9);
+    }
+
+    .ai-two-column-point-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.point_title_size }}px * 0.9);
+    }
+
+    .ai-two-column-point-description-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.point_description_size }}px * 0.9);
+    }
+  }
+{% endstyle %}
+
+<div class="ai-two-column-layout-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-two-column-container-{{ ai_gen_id }}">
+    <div class="ai-two-column-left-{{ ai_gen_id }}">
+      <div class="ai-two-column-image-wrapper-{{ ai_gen_id }}">
+        {% if block.settings.main_image %}
+          <img
+            src="{{ block.settings.main_image | image_url: width: 1000 }}"
+            alt="{{ block.settings.main_image.alt | escape }}"
+            loading="lazy"
+            width="{{ block.settings.main_image.width }}"
+            height="{{ block.settings.main_image.height }}"
+            class="ai-two-column-image-{{ ai_gen_id }}"
+          >
+        {% else %}
+          <div class="ai-two-column-image-placeholder-{{ ai_gen_id }}">
+            {{ 'image' | placeholder_svg_tag }}
+            <div class="ai-two-column-empty-state-{{ ai_gen_id }}">
+              Add your main image
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ai-two-column-right-{{ ai_gen_id }}">
+      {% if block.settings.heading != blank %}
+        <h2 class="ai-two-column-heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+      {% endif %}
+
+      {% if block.settings.description != blank %}
+        <div class="ai-two-column-description-{{ ai_gen_id }}">{{ block.settings.description }}</div>
+      {% endif %}
+
+      <div class="ai-two-column-points-{{ ai_gen_id }}">
+        {% for i in (1..4) %}
+          {% liquid
+            assign point_title_key = 'point_' | append: i | append: '_title'
+            assign point_description_key = 'point_' | append: i | append: '_description'
+            assign point_icon_key = 'point_' | append: i | append: '_icon'
+
+            assign point_title = block.settings[point_title_key]
+            assign point_description = block.settings[point_description_key]
+            assign point_icon = block.settings[point_icon_key]
+          %}
+
+          {% if point_title != blank or point_description != blank %}
+            <div class="ai-two-column-point-{{ ai_gen_id }}">
+              <div class="ai-two-column-point-icon-wrapper-{{ ai_gen_id }}">
+                {% if point_icon %}
+                  <img
+                    src="{{ point_icon | image_url: width: 200 }}"
+                    alt="{{ point_icon.alt | escape }}"
+                    loading="lazy"
+                    width="200"
+                    height="200"
+                    class="ai-two-column-point-icon-{{ ai_gen_id }}"
+                  >
+                {% else %}
+                  <div class="ai-two-column-point-icon-placeholder-{{ ai_gen_id }}">
+                    {{ 'image' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="ai-two-column-point-content-{{ ai_gen_id }}">
+                {% if point_title != blank %}
+                  <h3 class="ai-two-column-point-title-{{ ai_gen_id }}">{{ point_title }}</h3>
+                {% endif %}
+
+                {% if point_description != blank %}
+                  <div class="ai-two-column-point-description-{{ ai_gen_id }}">{{ point_description }}</div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Two column layout",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "label": "Mobile gap",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Left image"
+    },
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Right content"
+    },
+    {
+      "type": "range",
+      "id": "content_padding",
+      "label": "Content padding",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Our Features</p>"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin",
+      "label": "Heading margin bottom",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Discover what makes us unique and why customers choose us.</p>"
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "description_margin",
+      "label": "Description margin bottom",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Feature points"
+    },
+    {
+      "type": "range",
+      "id": "points_gap",
+      "label": "Gap between points",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "point_icon_size",
+      "label": "Icon size",
+      "min": 30,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "point_icon_border_radius",
+      "label": "Icon border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "point_icon_gap",
+      "label": "Icon to text gap",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "point_title_size",
+      "label": "Point title size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "point_title_color",
+      "label": "Point title color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "point_title_margin",
+      "label": "Point title margin bottom",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "point_description_size",
+      "label": "Point description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "point_description_color",
+      "label": "Point description color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Point 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "point_1_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "point_1_title",
+      "label": "Title",
+      "default": "Quality Materials"
+    },
+    {
+      "type": "richtext",
+      "id": "point_1_description",
+      "label": "Description",
+      "default": "<p>We use only the finest materials to ensure durability and comfort.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Point 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "point_2_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "point_2_title",
+      "label": "Title",
+      "default": "Expert Craftsmanship"
+    },
+    {
+      "type": "richtext",
+      "id": "point_2_description",
+      "label": "Description",
+      "default": "<p>Each product is carefully crafted by skilled artisans.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Point 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "point_3_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "point_3_title",
+      "label": "Title",
+      "default": "Fast Shipping"
+    },
+    {
+      "type": "richtext",
+      "id": "point_3_description",
+      "label": "Description",
+      "default": "<p>Get your order delivered quickly with our express shipping options.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Point 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "point_4_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "point_4_title",
+      "label": "Title",
+      "default": "Customer Support"
+    },
+    {
+      "type": "richtext",
+      "id": "point_4_description",
+      "label": "Description",
+      "default": "<p>Our dedicated team is here to help you with any questions or concerns.</p>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Two column layout"
+    }
+  ]
+}
+{% endschema %}

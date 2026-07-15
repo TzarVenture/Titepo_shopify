@@ -1,0 +1,1885 @@
+{% doc %}
+  @prompt
+    Create a custom Shopify Liquid section called "Return Gift Builder" matching this exact design:
+    
+    **BLOCK 1 – Bag Carousel (auto-playing horizontal scroll):**
+    - Auto-playing horizontal carousel of gift bag products
+    - Each card has a warm brown/orange rounded background (#A0522D or similar)
+    - Card shows: product image (top), product title, price, and a yellow "Select Bag" button
+    - Multiple cards visible at once (carousel slides automatically every 3s)
+    - Clicking "Select Bag" scrolls down to Block 2 and highlights the chosen bag
+    - Products configurable via theme editor product picker blocks
+    
+    **BLOCK 2 – "Choose Your Gifts" product grid:**
+    - Section heading: "Choose Your Gifts"
+    - Sort by Price dropdown (top right)
+    - Grid of product cards (4 per row on desktop): product image, name, price in pink/red, "View" button (outlined) and "Add" button (filled brown)
+    - "Add" toggles the product into the bag (selected state)
+    - Sticky bottom bar: shows "X Items | ₹Total" on left and orange "View Bag" button on right
+    - Products configurable via theme editor product picker blocks
+    
+    **MODAL – "Review Your Gift Bags":**
+    - Opens when "View Bag" is clicked
+    - Header: "Review Your Gift Bags" with X close button
+    - Left panel: list of selected items (bag + added products), each with image, name, price, and "Remove" button (red); bag has "Remove Bag" button
+    - Right panel: Total price (bold), "Number of Bags" number input, "Add a Custom Message" textarea
+    - Orange "Proceed to Checkout" button at bottom right - adds all items to Shopify cart (multiplied by number of bags) with custom message as cart note, then redirects to /checkout
+    
+    **STYLING:**
+    - Primary color: warm brown/orange (#C0622D)
+    - Accent: yellow for Select Bag button, orange for CTA buttons
+    - Price in pink/red
+    - Clean, modern, family-friendly look
+    - Fully responsive
+    
+    **TECHNICAL:**
+    - Self-contained section with <script> and <style> tags
+    - Shopify {% schema %} with blocks for bag products and gift products (product picker per block)
+    - Cart API (/cart/add.js) for adding items before checkout
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-gift-builder-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-family: var(--font-body-family);
+  }
+
+  .ai-gift-builder-carousel-{{ ai_gen_id }} {
+    padding: 40px 0;
+    background-color: {{ block.settings.carousel_bg_color }};
+    overflow: hidden;
+  }
+
+  .ai-gift-builder-carousel-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    gap: 20px;
+    animation: ai-gift-builder-scroll-{{ ai_gen_id }} {{ block.settings.carousel_speed }}s linear infinite;
+    width: fit-content;
+  }
+
+  .ai-gift-builder-carousel-wrapper-{{ ai_gen_id }}:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes ai-gift-builder-scroll-{{ ai_gen_id }} {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ai-gift-builder-bag-card-{{ ai_gen_id }} {
+    min-width: 280px;
+    background-color: {{ block.settings.bag_card_bg }};
+    border-radius: {{ block.settings.card_radius }}px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-gift-builder-bag-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-5px);
+  }
+
+  .ai-gift-builder-bag-card-{{ ai_gen_id }}.selected {
+    border: 3px dotted {{ block.settings.primary_color }};
+    box-shadow: none;
+  }
+
+  .ai-gift-builder-bag-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  .ai-gift-builder-bag-title-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+  }
+
+  .ai-gift-builder-bag-price-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 700;
+    color: {{ block.settings.price_color }};
+  }
+
+  .ai-gift-builder-select-btn-{{ ai_gen_id }} {
+    background-color: {{ block.settings.select_btn_color }};
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-gift-builder-select-btn-{{ ai_gen_id }}:hover {
+    opacity: 0.9;
+  }
+
+  /* ── PRODUCTS SECTION: hidden until a bag is chosen ── */
+  .ai-gift-builder-products-{{ ai_gen_id }} {
+    padding: 60px 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: none;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .ai-gift-builder-products-{{ ai_gen_id }}.bag-selected {
+    display: block;
+  }
+
+  /* ── "SELECT A BAG FIRST" NUDGE ── */
+  .ai-gift-builder-nudge-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 48px 20px;
+    color: #888;
+    font-size: 16px;
+  }
+
+  .ai-gift-builder-nudge-{{ ai_gen_id }} span {
+    display: block;
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+
+  .ai-gift-builder-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+
+  .ai-gift-builder-heading-{{ ai_gen_id }} {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .ai-gift-builder-sort-{{ ai_gen_id }} {
+    padding: 10px 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .ai-gift-builder-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 80px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ai-gift-builder-product-card-{{ ai_gen_id }} {
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    border-radius: {{ block.settings.card_radius }}px;
+    padding: 10px;
+    text-align: center;
+    transition: box-shadow 0.3s ease;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .ai-gift-builder-product-card-{{ ai_gen_id }}:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .ai-gift-builder-product-card-{{ ai_gen_id }}.selected {
+    border: 3px dotted {{ block.settings.primary_color }};
+    box-shadow: none;
+  }
+
+  .ai-gift-builder-product-image-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: 100%;
+    height: 120px;
+    object-fit: contain;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    display: block;
+  }
+
+  .ai-gift-builder-product-name-{{ ai_gen_id }} {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    display: block;
+  }
+
+  .ai-gift-builder-product-price-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 700;
+    color: {{ block.settings.price_color }};
+    margin-bottom: 12px;
+  }
+
+  .ai-gift-builder-product-actions-{{ ai_gen_id }} {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ai-gift-builder-view-btn-{{ ai_gen_id }},
+  .ai-gift-builder-add-btn-{{ ai_gen_id }} {
+    flex: 1;
+    padding: 7px 6px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    line-height: 1.2;
+  }
+
+  .ai-gift-builder-view-btn-{{ ai_gen_id }} {
+    background: transparent;
+    border: 2px solid {{ block.settings.primary_color }};
+    color: {{ block.settings.primary_color }};
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-gift-builder-add-btn-{{ ai_gen_id }} {
+    background: {{ block.settings.primary_color }};
+    border: none;
+    color: #fff;
+  }
+
+  .ai-gift-builder-add-btn-{{ ai_gen_id }}.added {
+    background: #003108;
+  }
+
+  /* ── MILESTONE TOAST ── */
+  .ai-gift-builder-milestone-toast-{{ ai_gen_id }} {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    {% comment %} background: linear-gradient(135deg, #ff6b35, #f7c59f); {% endcomment %}
+    background: #ff6b35;
+    color: #fff;
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    z-index: 9998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 6px 24px rgba(255,107,53,0.4);
+  }
+
+  .ai-gift-builder-milestone-toast-{{ ai_gen_id }}.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── INFINITE SCROLL LOADER ── */
+  .ai-gift-builder-load-sentinel-{{ ai_gen_id }} {
+    width: 100%;
+    height: 2px;
+    margin-bottom: 20px;
+  }
+
+  .ai-gift-builder-load-more-spinner-{{ ai_gen_id }} {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 80px;
+  }
+
+  .ai-gift-builder-load-more-spinner-{{ ai_gen_id }}.visible {
+    display: block;
+  }
+
+  .ai-gift-builder-load-more-spinner-{{ ai_gen_id }}::after {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border: 3px solid #ddd;
+    border-top-color: {{ block.settings.primary_color }};
+    border-radius: 50%;
+    animation: ai-gift-builder-spin-{{ ai_gen_id }} 0.8s linear infinite;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+
+  @keyframes ai-gift-builder-spin-{{ ai_gen_id }} {
+    to { transform: rotate(360deg); }
+  }
+
+  .ai-gift-builder-sticky-bar-{{ ai_gen_id }} {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+
+  .ai-gift-builder-sticky-bar-{{ ai_gen_id }}.visible {
+    transform: translateY(0);
+  }
+
+  .ai-gift-builder-cart-info-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .ai-gift-builder-view-bag-btn-{{ ai_gen_id }} {
+    background: {{ block.settings.cta_color }};
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-gift-builder-view-bag-btn-{{ ai_gen_id }}:hover {
+    opacity: 0.9;
+  }
+
+  .ai-gift-builder-modal-{{ ai_gen_id }} {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .ai-gift-builder-modal-{{ ai_gen_id }}.active {
+    display: flex;
+  }
+
+  .ai-gift-builder-modal-content-{{ ai_gen_id }} {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .ai-gift-builder-modal-header-{{ ai_gen_id }} {
+    padding: 24px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    {% comment %} background: #fff; {% endcomment %}
+    z-index: 10;
+    {% comment %} background: #CB952F; {% endcomment %}
+     background: #EFE8E0;
+  }
+
+  .ai-gift-builder-modal-title-{{ ai_gen_id }} {
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .ai-gift-builder-close-btn-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #666;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-gift-builder-modal-body-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .ai-gift-builder-selected-items-{{ ai_gen_id }} {
+    border-right: 1px solid #eee;
+    padding-right: 24px;
+  }
+
+  .ai-gift-builder-item-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+
+  .ai-gift-builder-item-image-{{ ai_gen_id }} {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  .ai-gift-builder-item-info-{{ ai_gen_id }} {
+    flex: 1;
+  }
+
+  .ai-gift-builder-item-name-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .ai-gift-builder-item-price-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.price_color }};
+  }
+
+  .ai-gift-builder-remove-btn-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    color: #d32f2f;
+    cursor: pointer;
+    font-size: 12px;
+    text-decoration: underline;
+  }
+
+  .ai-gift-builder-summary-{{ ai_gen_id }} {
+    padding-left: 24px;
+  }
+
+  .ai-gift-builder-total-{{ ai_gen_id }} {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  /* ── DISCOUNT BADGE ── */
+  .ai-gift-builder-discount-badge-{{ ai_gen_id }} {
+    display: none;
+    {% comment %} background: linear-gradient(135deg, #ff6b35, #f7c59f); {% endcomment %}
+     background: #ff6b35;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 16px;
+    text-align: center;
+    animation: ai-gift-builder-badge-pop-{{ ai_gen_id }} 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .ai-gift-builder-discount-badge-{{ ai_gen_id }}.visible {
+    display: block;
+  }
+
+  @keyframes ai-gift-builder-badge-pop-{{ ai_gen_id }} {
+    0%   { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+
+  .ai-gift-builder-price-row-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .ai-gift-builder-original-price-{{ ai_gen_id }} {
+    font-size: 16px;
+    color: #999;
+    text-decoration: line-through;
+    font-weight: 500;
+  }
+
+  /* ── CONFETTI CANVAS ── */
+  #ai-gift-confetti-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+  }
+
+  .ai-gift-builder-input-group-{{ ai_gen_id }} {
+    margin-bottom: 20px;
+  }
+
+  .ai-gift-builder-label-{{ ai_gen_id }} {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .ai-gift-builder-number-input-{{ ai_gen_id }},
+  .ai-gift-builder-textarea-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .ai-gift-builder-textarea-{{ ai_gen_id }} {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .ai-gift-builder-checkout-btn-{{ ai_gen_id }} {
+    width: 100%;
+    background: {{ block.settings.cta_color }};
+    color: #fff;
+    border: none;
+    padding: 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-gift-builder-checkout-btn-{{ ai_gen_id }}:hover {
+    opacity: 0.9;
+  }
+
+  .ai-gift-builder-checkout-btn-{{ ai_gen_id }}:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ai-gift-builder-empty-state-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+  }
+
+  /* ── DISCOUNT TIERS INFO ── */
+  .ai-gift-builder-discount-info-{{ ai_gen_id }} {
+    background: #fff8f0;
+    border: 1px solid #ffe0c0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: #8a4a00;
+  }
+
+  .ai-gift-builder-discount-info-{{ ai_gen_id }} strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #c0622d;
+  }
+
+  @media (max-width: 1024px) {
+    .ai-gift-builder-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .ai-gift-builder-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ai-gift-builder-modal-body-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-gift-builder-selected-items-{{ ai_gen_id }} {
+      border-right: none;
+      border-bottom: 1px solid #eee;
+      padding-right: 0;
+      padding-bottom: 24px;
+    }
+
+    .ai-gift-builder-summary-{{ ai_gen_id }} {
+      padding-left: 0;
+    }
+
+    .ai-gift-builder-header-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .ai-gift-builder-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ai-gift-builder-bag-card-{{ ai_gen_id }} {
+      min-width: 240px;
+    }
+  }
+{% endstyle %}
+
+<!-- Confetti canvas (outside component so it covers full viewport) -->
+<canvas id="ai-gift-confetti-{{ ai_gen_id }}"></canvas>
+
+<!-- Milestone toast notification -->
+<div class="ai-gift-builder-milestone-toast-{{ ai_gen_id }}" id="ai-gift-milestone-toast-{{ ai_gen_id }}"></div>
+
+<return-gift-builder-{{ ai_gen_id }} class="ai-gift-builder-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-gift-builder-carousel-{{ ai_gen_id }}">
+    <div class="ai-gift-builder-carousel-wrapper-{{ ai_gen_id }}" data-carousel>
+      {% if block.settings.bag_product_1 != blank %}
+        {% assign product = block.settings.bag_product_1 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+      {% if block.settings.bag_product_2 != blank %}
+        {% assign product = block.settings.bag_product_2 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+      {% if block.settings.bag_product_3 != blank %}
+        {% assign product = block.settings.bag_product_3 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+      {% if block.settings.bag_product_4 != blank %}
+        {% assign product = block.settings.bag_product_4 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+      {%- comment -%} Duplicate cards for seamless infinite loop {%- endcomment -%}
+      {% if block.settings.bag_product_1 != blank %}
+        {% assign product = block.settings.bag_product_1 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+      {% if block.settings.bag_product_2 != blank %}
+        {% assign product = block.settings.bag_product_2 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+      {% if block.settings.bag_product_3 != blank %}
+        {% assign product = block.settings.bag_product_3 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+      {% if block.settings.bag_product_4 != blank %}
+        {% assign product = block.settings.bag_product_4 %}
+        <div class="ai-gift-builder-bag-card-{{ ai_gen_id }}" data-bag-id="{{ product.selected_or_first_available_variant.id }}" data-bag-price="{{ product.price }}" data-bag-title="{{ product.title | escape }}" data-bag-image="{{ product.featured_image | image_url: width: 400 }}" data-bag-url="{{ product.url }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-bag-image-{{ ai_gen_id }}" loading="lazy">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 15px;"></div>
+          {% endif %}
+          <div class="ai-gift-builder-bag-title-{{ ai_gen_id }}">{{ product.title }}</div>
+          <div class="ai-gift-builder-bag-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+          <button class="ai-gift-builder-select-btn-{{ ai_gen_id }}">Select Bag</button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- "Select a bag first" nudge shown when no bag chosen yet -->
+  <div class="ai-gift-builder-nudge-{{ ai_gen_id }}" id="gift-nudge-{{ ai_gen_id }}">
+    <span>🎁</span>
+    {{ block.settings.nudge_text }}
+  </div>
+
+  <div class="ai-gift-builder-products-{{ ai_gen_id }}" id="gift-products-{{ ai_gen_id }}">
+    <div class="ai-gift-builder-header-{{ ai_gen_id }}">
+      <h2 class="ai-gift-builder-heading-{{ ai_gen_id }}">{{ block.settings.products_heading }}</h2>
+      <select class="ai-gift-builder-sort-{{ ai_gen_id }}" data-sort>
+        <option value="default">Sort by Price</option>
+        <option value="low-high">Price: Low to High</option>
+        <option value="high-low">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div class="ai-gift-builder-grid-{{ ai_gen_id }}" data-products-grid>
+      {% assign gift_products = block.settings.gift_collection.products %}
+      {% if gift_products.size > 0 %}
+        {% for product in gift_products %}
+          <div class="ai-gift-builder-product-card-{{ ai_gen_id }}"
+               data-product-id="{{ product.selected_or_first_available_variant.id }}"
+               data-product-price="{{ product.price }}"
+               data-product-title="{{ product.title | escape }}"
+               data-product-image="{{ product.featured_image | image_url: width: 400 }}"
+               data-product-url="{{ product.url }}"
+               style="display:none;">
+            {% if product.featured_image %}
+              <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" class="ai-gift-builder-product-image-{{ ai_gen_id }}" loading="lazy">
+            {% else %}
+              <div style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 8px; margin-bottom: 12px;"></div>
+            {% endif %}
+            <div class="ai-gift-builder-product-name-{{ ai_gen_id }}">{{ product.title }}</div>
+            <div class="ai-gift-builder-product-price-{{ ai_gen_id }}">{{ product.price | money }}</div>
+            <div class="ai-gift-builder-product-actions-{{ ai_gen_id }}">
+              <a href="{{ product.url }}" class="ai-gift-builder-view-btn-{{ ai_gen_id }}">View</a>
+              <button class="ai-gift-builder-add-btn-{{ ai_gen_id }}" data-add-product>Add</button>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="ai-gift-builder-empty-state-{{ ai_gen_id }}" style="grid-column: 1 / -1;">
+          Select a collection in the theme editor to display gift products
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-gift-builder-load-sentinel-{{ ai_gen_id }}" data-load-sentinel></div>
+    <div class="ai-gift-builder-load-more-spinner-{{ ai_gen_id }}" data-load-spinner>Loading more gifts</div>
+  </div>
+
+  <div class="ai-gift-builder-sticky-bar-{{ ai_gen_id }}" data-sticky-bar>
+    <div class="ai-gift-builder-cart-info-{{ ai_gen_id }}">
+      <span data-item-count>0</span> Items | <span data-total-price>₹0</span>
+    </div>
+    <button class="ai-gift-builder-view-bag-btn-{{ ai_gen_id }}" data-view-bag>View Bag</button>
+  </div>
+
+  <div class="ai-gift-builder-modal-{{ ai_gen_id }}" data-modal>
+    <div class="ai-gift-builder-modal-content-{{ ai_gen_id }}">
+      <div class="ai-gift-builder-modal-header-{{ ai_gen_id }}">
+        <h3 class="ai-gift-builder-modal-title-{{ ai_gen_id }}">Review Your Gift Bags</h3>
+        <button class="ai-gift-builder-close-btn-{{ ai_gen_id }}" data-close-modal>&times;</button>
+      </div>
+      <div class="ai-gift-builder-modal-body-{{ ai_gen_id }}">
+        <div class="ai-gift-builder-selected-items-{{ ai_gen_id }}">
+          <div data-selected-items></div>
+        </div>
+        <div class="ai-gift-builder-summary-{{ ai_gen_id }}">
+
+          <div class="ai-gift-builder-discount-info-{{ ai_gen_id }}">
+            <strong>🎉 Bulk Discounts</strong>
+            {{ block.settings.discount_tier_1_qty }}+ bags = {{ block.settings.discount_tier_1_pct }}% off &nbsp;|&nbsp;
+            {{ block.settings.discount_tier_2_qty }}+ bags = {{ block.settings.discount_tier_2_pct }}% off
+          </div>
+
+          <div class="ai-gift-builder-discount-badge-{{ ai_gen_id }}" data-discount-badge></div>
+
+          <div class="ai-gift-builder-price-row-{{ ai_gen_id }}">
+            <div class="ai-gift-builder-total-{{ ai_gen_id }}">
+              Total: <span data-modal-total>₹0</span>
+            </div>
+            <div class="ai-gift-builder-original-price-{{ ai_gen_id }}" data-modal-original-price style="display:none;"></div>
+          </div>
+
+          <div class="ai-gift-builder-input-group-{{ ai_gen_id }}">
+            <label class="ai-gift-builder-label-{{ ai_gen_id }}">Number of Bags</label>
+            <input type="number" min="1" value="1" class="ai-gift-builder-number-input-{{ ai_gen_id }}" data-bag-quantity>
+          </div>
+          <div class="ai-gift-builder-input-group-{{ ai_gen_id }}">
+            <label class="ai-gift-builder-label-{{ ai_gen_id }}">Add a Custom Message</label>
+            <textarea class="ai-gift-builder-textarea-{{ ai_gen_id }}" placeholder="Enter your message here..." data-custom-message></textarea>
+          </div>
+          <button class="ai-gift-builder-checkout-btn-{{ ai_gen_id }}" data-checkout>Proceed to Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</return-gift-builder-{{ ai_gen_id }}>
+
+<script>
+(function() {
+
+  /* ─────────────────────────────────────────────
+     CONFIG  – values pulled from Shopify schema
+  ───────────────────────────────────────────── */
+  var GB_CONFIG_{{ ai_gen_id }} = {
+    infiniteScrollBatchSize : {{ block.settings.infinite_scroll_batch }},
+    selectSoundUrl          : {{ block.settings.select_bag_sound | json }},
+    modalSoundUrl           : {{ block.settings.modal_open_sound | json }},
+    /* ── MILESTONE SOUNDS (new) ── */
+    milestone5SoundUrl      : {{ block.settings.milestone_5_sound | json }},
+    milestone10SoundUrl     : {{ block.settings.milestone_10_sound | json }},
+    milestone15SoundUrl     : {{ block.settings.milestone_15_sound | json }},
+    /* milestone labels shown in the toast */
+    milestone5Label         : {{ block.settings.milestone_5_label | json }},
+    milestone10Label        : {{ block.settings.milestone_10_label | json }},
+    milestone15Label        : {{ block.settings.milestone_15_label | json }},
+    discountTier1Qty        : {{ block.settings.discount_tier_1_qty }},
+    discountTier1Pct        : {{ block.settings.discount_tier_1_pct }},
+    discountTier2Qty        : {{ block.settings.discount_tier_2_qty }},
+    discountTier2Pct        : {{ block.settings.discount_tier_2_pct }},
+    confettiColors          : {{ block.settings.confetti_colors | split: ',' | json }},
+    confettiDuration        : {{ block.settings.confetti_duration }}
+  };
+
+  /* ─────────────────────────────────────────────
+     CONFETTI ENGINE
+  ───────────────────────────────────────────── */
+  var confettiCanvas_{{ ai_gen_id }} = document.getElementById('ai-gift-confetti-{{ ai_gen_id }}');
+  var confettiRunning_{{ ai_gen_id }} = false;
+  var confettiParticles_{{ ai_gen_id }} = [];
+
+  function launchConfetti_{{ ai_gen_id }}() {
+    if (!confettiCanvas_{{ ai_gen_id }}) return;
+    confettiCanvas_{{ ai_gen_id }}.style.display = 'block';
+    confettiCanvas_{{ ai_gen_id }}.width  = window.innerWidth;
+    confettiCanvas_{{ ai_gen_id }}.height = window.innerHeight;
+
+    var ctx  = confettiCanvas_{{ ai_gen_id }}.getContext('2d');
+    var cols = GB_CONFIG_{{ ai_gen_id }}.confettiColors.map(function(c){ return c.trim(); });
+    var count = 140;
+
+    confettiParticles_{{ ai_gen_id }} = [];
+    for (var i = 0; i < count; i++) {
+      confettiParticles_{{ ai_gen_id }}.push({
+        x: Math.random() * confettiCanvas_{{ ai_gen_id }}.width,
+        y: Math.random() * -confettiCanvas_{{ ai_gen_id }}.height,
+        w: Math.random() * 10 + 5,
+        h: Math.random() * 6  + 3,
+        color: cols[Math.floor(Math.random() * cols.length)],
+        rotation: Math.random() * 360,
+        speed: Math.random() * 3 + 2,
+        swing: Math.random() * 2 - 1,
+        tilt: Math.random() * 0.2 - 0.1
+      });
+    }
+
+    var startTime = Date.now();
+    var duration  = GB_CONFIG_{{ ai_gen_id }}.confettiDuration * 1000;
+
+    function draw() {
+      if (!confettiRunning_{{ ai_gen_id }}) return;
+      ctx.clearRect(0, 0, confettiCanvas_{{ ai_gen_id }}.width, confettiCanvas_{{ ai_gen_id }}.height);
+      confettiParticles_{{ ai_gen_id }}.forEach(function(p) {
+        p.y += p.speed; p.x += p.swing; p.rotation += p.tilt;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        if (p.y > confettiCanvas_{{ ai_gen_id }}.height) {
+          p.y = -20;
+          p.x = Math.random() * confettiCanvas_{{ ai_gen_id }}.width;
+        }
+      });
+      if (Date.now() - startTime < duration) {
+        requestAnimationFrame(draw);
+      } else {
+        stopConfetti_{{ ai_gen_id }}();
+      }
+    }
+
+    confettiRunning_{{ ai_gen_id }} = true;
+    draw();
+    setTimeout(function() { stopConfetti_{{ ai_gen_id }}(); }, duration + 200);
+  }
+
+  function stopConfetti_{{ ai_gen_id }}() {
+    confettiRunning_{{ ai_gen_id }} = false;
+    if (confettiCanvas_{{ ai_gen_id }}) {
+      var ctx = confettiCanvas_{{ ai_gen_id }}.getContext('2d');
+      ctx.clearRect(0, 0, confettiCanvas_{{ ai_gen_id }}.width, confettiCanvas_{{ ai_gen_id }}.height);
+      confettiCanvas_{{ ai_gen_id }}.style.display = 'none';
+    }
+  }
+
+  /* ─────────────────────────────────────────────
+     SOUND HELPERS
+  ───────────────────────────────────────────── */
+  var _audioCtx_{{ ai_gen_id }} = null;
+
+  function getAudioCtx_{{ ai_gen_id }}() {
+    if (!_audioCtx_{{ ai_gen_id }}) {
+      try { _audioCtx_{{ ai_gen_id }} = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    }
+    return _audioCtx_{{ ai_gen_id }};
+  }
+
+  function playSynthPop_{{ ai_gen_id }}(freq, duration) {
+    try {
+      var ctx = getAudioCtx_{{ ai_gen_id }}();
+      if (!ctx) return;
+      var osc  = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq || 880;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.18));
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + (duration || 0.18));
+    } catch(e) {}
+  }
+
+  /* ── MILESTONE CELEBRATORY CHORD (new) ──
+     Plays a short ascending arpeggio using Web Audio.
+     Each milestone gets a slightly different root note.
+     Frequencies: 5 bags → C5 chord, 10 bags → E5, 15 bags → G5
+  */
+  function playCelebratoryChord_{{ ai_gen_id }}(rootFreq) {
+    try {
+      var ctx = getAudioCtx_{{ ai_gen_id }}();
+      if (!ctx) return;
+      // Major chord: root, major third (+4 semitones), perfect fifth (+7 semitones)
+      var semitone = Math.pow(2, 1/12);
+      var freqs = [
+        rootFreq,
+        rootFreq * Math.pow(semitone, 4),
+        rootFreq * Math.pow(semitone, 7),
+        rootFreq * 2  // octave for sparkle
+      ];
+      freqs.forEach(function(freq, i) {
+        var osc  = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        var startAt = ctx.currentTime + i * 0.07; // stagger each note 70ms
+        gain.gain.setValueAtTime(0, startAt);
+        gain.gain.linearRampToValueAtTime(0.18, startAt + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.5);
+        osc.start(startAt);
+        osc.stop(startAt + 0.55);
+      });
+    } catch(e) {}
+  }
+
+  function playSound_{{ ai_gen_id }}(url, synthFreq) {
+    if (url && url !== 'null' && url !== '') {
+      try {
+        var audio = new Audio(url);
+        audio.volume = 0.7;
+        audio.play().catch(function(){});
+      } catch(e) {}
+    } else {
+      playSynthPop_{{ ai_gen_id }}(synthFreq);
+    }
+  }
+
+  /* ── MILESTONE SOUND DISPATCHER (new) ──
+     Plays the merchant-configured file URL or falls back
+     to the synthesised chord for each milestone.
+  */
+  var MILESTONE_DEFS_{{ ai_gen_id }} = [
+    { qty: 5,  rootFreq: 523.25, urlKey: 'milestone5SoundUrl',  labelKey: 'milestone5Label'  },
+    { qty: 10, rootFreq: 659.25, urlKey: 'milestone10SoundUrl', labelKey: 'milestone10Label' },
+    { qty: 15, rootFreq: 783.99, urlKey: 'milestone15SoundUrl', labelKey: 'milestone15Label' }
+  ];
+
+  function fireMilestone_{{ ai_gen_id }}(def) {
+    var url = GB_CONFIG_{{ ai_gen_id }}[def.urlKey];
+    if (url && url !== 'null' && url !== '') {
+      try {
+        var audio = new Audio(url);
+        audio.volume = 0.8;
+        audio.play().catch(function(){});
+      } catch(e) {}
+    } else {
+      playCelebratoryChord_{{ ai_gen_id }}(def.rootFreq);
+    }
+
+    // Show toast
+    var label   = GB_CONFIG_{{ ai_gen_id }}[def.labelKey] || ('🎉 ' + def.qty + ' Bags!');
+    var toastEl = document.getElementById('ai-gift-milestone-toast-{{ ai_gen_id }}');
+    if (!toastEl) return;
+    toastEl.textContent = label;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._hideTimer);
+    toastEl._hideTimer = setTimeout(function() {
+      toastEl.classList.remove('show');
+    }, 2800);
+  }
+
+  /* ─────────────────────────────────────────────
+     WEB COMPONENT
+  ───────────────────────────────────────────── */
+  class ReturnGiftBuilder{{ ai_gen_id }} extends HTMLElement {
+    constructor() {
+      super();
+      this.selectedBag      = null;
+      this.selectedProducts = [];
+      this.stickyBar        = this.querySelector('[data-sticky-bar]');
+      this.modal            = this.querySelector('[data-modal]');
+      this.productsGrid     = this.querySelector('[data-products-grid]');
+
+      this._allCards        = [];
+      this._visibleCount    = 0;
+      this._batchSize       = GB_CONFIG_{{ ai_gen_id }}.infiniteScrollBatchSize || 8;
+      this._lastDiscountPct = 0;
+      /* Track which milestones already fired this session */
+      this._firedMilestones = {};
+    }
+
+    connectedCallback() {
+      this._infiniteScrollSetup = false;
+      this.setupBagSelection();
+      this.setupSorting();
+      this.setupModal();
+      this.setupCheckout();
+      this.setupCarouselTouch(); 
+    }
+
+    /* ── INFINITE SCROLL ── */
+    setupInfiniteScroll() {
+      this._showNextBatch();
+      var sentinel = this.querySelector('[data-load-sentinel]');
+      if (!sentinel) return;
+      var self = this;
+      function onScroll() {
+        var rect = sentinel.getBoundingClientRect();
+        if (rect.top <= window.innerHeight + 300) { self._showNextBatch(); }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      if (window.IntersectionObserver) {
+        var observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) { self._showNextBatch(); }
+          });
+        }, { rootMargin: '400px' });
+        observer.observe(sentinel);
+      }
+    }
+
+    _showNextBatch() {
+      var spinner = this.querySelector('[data-load-spinner]');
+      var end = Math.min(this._visibleCount + this._batchSize, this._allCards.length);
+      if (end <= this._visibleCount) {
+        if (spinner) spinner.classList.remove('visible');
+        return;
+      }
+      if (spinner && this._visibleCount > 0 && end < this._allCards.length) {
+        spinner.classList.add('visible');
+      }
+      var delay = this._visibleCount === 0 ? 0 : 350;
+      setTimeout(function() {
+        for (var i = this._visibleCount; i < end; i++) {
+          this._allCards[i].style.display = '';
+        }
+        this._visibleCount = end;
+        if (spinner) spinner.classList.remove('visible');
+      }.bind(this), delay);
+    }
+
+    /* ── BAG SELECTION ── */
+    setupBagSelection() {
+      var carousel = this.querySelector('.ai-gift-builder-carousel-{{ ai_gen_id }}');
+      if (!carousel) return;
+
+      carousel.addEventListener('click', function(e) {
+        var card = e.target.closest('.ai-gift-builder-bag-card-{{ ai_gen_id }}');
+        if (!card) return;
+        var bagId = card.dataset.bagId;
+
+        this.querySelectorAll('.ai-gift-builder-bag-card-{{ ai_gen_id }}').forEach(function(c) {
+          c.classList.remove('selected');
+        });
+        this.querySelectorAll('.ai-gift-builder-bag-card-{{ ai_gen_id }}[data-bag-id="' + bagId + '"]').forEach(function(c) {
+          c.classList.add('selected');
+        });
+
+        this.selectedBag = {
+          id: bagId, title: card.dataset.bagTitle,
+          price: parseFloat(card.dataset.bagPrice),
+          image: card.dataset.bagImage, url: card.dataset.bagUrl
+        };
+
+        playSound_{{ ai_gen_id }}(GB_CONFIG_{{ ai_gen_id }}.selectSoundUrl, 880);
+
+        var productsSection = document.getElementById('gift-products-{{ ai_gen_id }}');
+        var nudge = document.getElementById('gift-nudge-{{ ai_gen_id }}');
+        if (productsSection) productsSection.classList.add('bag-selected');
+        if (nudge) nudge.style.display = 'none';
+
+        if (!this._infiniteScrollSetup) {
+          this._infiniteScrollSetup = true;
+          this._allCards     = Array.from(this.productsGrid.querySelectorAll('.ai-gift-builder-product-card-{{ ai_gen_id }}'));
+          this._visibleCount = 0;
+          this.setupProductSelection();
+          this.setupInfiniteScroll();
+        }
+
+        productsSection.scrollIntoView({ behavior: 'smooth' });
+        this.updateStickyBar();
+      }.bind(this));
+    }
+
+    setupCarouselTouch() {
+    var wrapper = this.querySelector('[data-carousel]');
+    if (!wrapper) return;
+
+    // Kill the CSS animation completely — JS will own the scrolling
+    wrapper.style.animation = 'none';
+
+    var totalWidth = 0;
+    var offset = 0;
+    var speed = 0.5;
+    var isPaused = false;
+    var rafId = null;
+
+    requestAnimationFrame(function() {
+      totalWidth = wrapper.scrollWidth / 2;
+
+      function tick() {
+        if (!isPaused) {
+          offset += speed;
+          if (offset >= totalWidth) offset -= totalWidth;
+          wrapper.style.transform = 'translateX(' + (-offset) + 'px)';
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      tick();
+    }.bind(this));
+
+    // ── TOUCH ──
+    var touchStartX = 0;
+    var touchLastX = 0;
+    var touchVelocity = 0;
+    var lastTouchTime = 0;
+
+    wrapper.addEventListener('touchstart', function(e) {
+      isPaused = true;
+      touchStartX = e.touches[0].clientX;
+      touchLastX = touchStartX;
+      touchVelocity = 0;
+      lastTouchTime = Date.now();
+    }, { passive: true });
+
+    wrapper.addEventListener('touchmove', function(e) {
+      var now = Date.now();
+      var x = e.touches[0].clientX;
+      var delta = touchLastX - x;
+      touchVelocity = delta / (now - lastTouchTime || 1);
+
+      offset += delta;
+      if (offset < 0) offset += totalWidth;
+      if (offset >= totalWidth) offset -= totalWidth;
+
+      wrapper.style.transform = 'translateX(' + (-offset) + 'px)';
+      touchLastX = x;
+      lastTouchTime = now;
+    }, { passive: true });
+
+    wrapper.addEventListener('touchend', function() {
+      speed = Math.max(0.3, Math.min(Math.abs(touchVelocity) * 16, 4));
+      isPaused = false;
+    }, { passive: true });
+
+    // ── MOUSE DRAG ──
+    var mouseLastX = 0;
+    var mouseVelocity = 0;
+    var lastMouseTime = 0;
+    var isMouseDragging = false;
+
+    wrapper.addEventListener('mousedown', function(e) {
+      isMouseDragging = true;
+      isPaused = true;
+      mouseLastX = e.clientX;
+      mouseVelocity = 0;
+      lastMouseTime = Date.now();
+      wrapper.style.cursor = 'grabbing';
+      e.preventDefault();
+    });
+
+    window.addEventListener('mousemove', function(e) {
+      if (!isMouseDragging) return;
+      var now = Date.now();
+      var delta = mouseLastX - e.clientX;
+      mouseVelocity = delta / (now - lastMouseTime || 1);
+
+      offset += delta;
+      if (offset < 0) offset += totalWidth;
+      if (offset >= totalWidth) offset -= totalWidth;
+
+      wrapper.style.transform = 'translateX(' + (-offset) + 'px)';
+      mouseLastX = e.clientX;
+      lastMouseTime = now;
+    });
+
+    window.addEventListener('mouseup', function() {
+      if (!isMouseDragging) return;
+      isMouseDragging = false;
+      wrapper.style.cursor = 'grab';
+      speed = Math.max(0.3, Math.min(Math.abs(mouseVelocity) * 16, 4));
+      isPaused = false;
+    });
+
+    wrapper.style.cursor = 'grab';
+  }
+
+    /* ── PRODUCT ADD/REMOVE ── */
+    _attachAddListener(btn) {
+      btn._listenerAttached = true;
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        var card      = btn.closest('.ai-gift-builder-product-card-{{ ai_gen_id }}');
+        var productId = card.dataset.productId;
+        var existingIndex = this.selectedProducts.findIndex(function(p) { return p.id === productId; });
+
+        if (existingIndex > -1) {
+          this.selectedProducts.splice(existingIndex, 1);
+          card.classList.remove('selected');
+          btn.classList.remove('added');
+          btn.textContent = 'Add';
+        } else {
+          this.selectedProducts.push({
+            id: productId, title: card.dataset.productTitle,
+            price: parseFloat(card.dataset.productPrice),
+            image: card.dataset.productImage, url: card.dataset.productUrl
+          });
+          card.classList.add('selected');
+          btn.classList.add('added');
+          btn.textContent = 'Added';
+        }
+
+        this.updateStickyBar();
+      }.bind(this));
+    }
+
+    setupProductSelection() {
+      this._allCards.forEach(function(card) {
+        var btn = card.querySelector('[data-add-product]');
+        if (btn && !btn._listenerAttached) this._attachAddListener(btn);
+      }.bind(this));
+    }
+
+    /* ── SORTING ── */
+    setupSorting() {
+      var sortSelect = this.querySelector('[data-sort]');
+      sortSelect.addEventListener('change', function(e) {
+        this._allCards.sort(function(a, b) {
+          var priceA = parseFloat(a.dataset.productPrice);
+          var priceB = parseFloat(b.dataset.productPrice);
+          if (e.target.value === 'low-high')  return priceA - priceB;
+          if (e.target.value === 'high-low')  return priceB - priceA;
+          return 0;
+        });
+        this._allCards.forEach(function(card) { this.productsGrid.appendChild(card); }.bind(this));
+      }.bind(this));
+    }
+
+    /* ── STICKY BAR ── */
+    updateStickyBar() {
+      var totalItems = this.selectedProducts.length + (this.selectedBag ? 1 : 0);
+      var totalPrice = this.calculateBaseTotal();
+      this.querySelector('[data-item-count]').textContent  = totalItems;
+      this.querySelector('[data-total-price]').textContent = '₹' + (totalPrice / 100).toFixed(2);
+      if (totalItems > 0) {
+        this.stickyBar.classList.add('visible');
+      } else {
+        this.stickyBar.classList.remove('visible');
+      }
+    }
+
+    calculateBaseTotal() {
+      var total = this.selectedBag ? this.selectedBag.price : 0;
+      this.selectedProducts.forEach(function(p) { total += p.price; });
+      return total;
+    }
+
+    /* ── DISCOUNT LOGIC ── */
+    getDiscountPct(qty) {
+      var tier2Qty = GB_CONFIG_{{ ai_gen_id }}.discountTier2Qty;
+      var tier2Pct = GB_CONFIG_{{ ai_gen_id }}.discountTier2Pct;
+      var tier1Qty = GB_CONFIG_{{ ai_gen_id }}.discountTier1Qty;
+      var tier1Pct = GB_CONFIG_{{ ai_gen_id }}.discountTier1Pct;
+      if (qty >= tier2Qty) return tier2Pct;
+      if (qty >= tier1Qty) return tier1Pct;
+      return 0;
+    }
+
+    /* ── MILESTONE CHECK (new) ──
+       Called every time quantity changes.
+       Fires sound + toast the FIRST time each milestone is hit.
+       Resets if quantity drops back below the threshold so it
+       can fire again if the user increments back up.
+    */
+    checkMilestones_{{ ai_gen_id }}(qty) {
+      MILESTONE_DEFS_{{ ai_gen_id }}.forEach(function(def) {
+        if (qty >= def.qty && !this._firedMilestones[def.qty]) {
+          this._firedMilestones[def.qty] = true;
+          fireMilestone_{{ ai_gen_id }}(def);
+        }
+        // Reset flag when user drops below threshold so it can fire again on the way back up
+        if (qty < def.qty && this._firedMilestones[def.qty]) {
+          this._firedMilestones[def.qty] = false;
+        }
+      }.bind(this));
+    }
+
+    /* ── MODAL ── */
+    setupModal() {
+      this.querySelector('[data-view-bag]').addEventListener('click', function() {
+        this.renderModalItems();
+        this.modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        playSound_{{ ai_gen_id }}(GB_CONFIG_{{ ai_gen_id }}.modalSoundUrl, 660);
+      }.bind(this));
+
+      this.querySelector('[data-close-modal]').addEventListener('click', function() {
+        this.modal.classList.remove('active');
+        document.body.style.overflow = '';
+        stopConfetti_{{ ai_gen_id }}();
+      }.bind(this));
+
+      this.modal.addEventListener('click', function(e) {
+        if (e.target === this.modal) {
+          this.modal.classList.remove('active');
+          document.body.style.overflow = '';
+          stopConfetti_{{ ai_gen_id }}();
+        }
+      }.bind(this));
+
+      this.querySelector('[data-bag-quantity]').addEventListener('input', function(e) {
+        var qty = parseInt(e.target.value) || 1;
+        this.checkMilestones_{{ ai_gen_id }}(qty); /* ← NEW */
+        this.updateModalTotal();
+      }.bind(this));
+    }
+
+    renderModalItems() {
+      var container = this.querySelector('[data-selected-items]');
+      container.innerHTML = '';
+
+      if (this.selectedBag) {
+        container.innerHTML += '<div class="ai-gift-builder-item-{{ ai_gen_id }}">' +
+          '<img src="' + this.selectedBag.image + '" class="ai-gift-builder-item-image-{{ ai_gen_id }}" alt="' + this.selectedBag.title + '">' +
+          '<div class="ai-gift-builder-item-info-{{ ai_gen_id }}">' +
+            '<div class="ai-gift-builder-item-name-{{ ai_gen_id }}">' + this.selectedBag.title + '</div>' +
+            '<div class="ai-gift-builder-item-price-{{ ai_gen_id }}">₹' + (this.selectedBag.price / 100).toFixed(2) + '</div>' +
+          '</div>' +
+          '<button class="ai-gift-builder-remove-btn-{{ ai_gen_id }}" data-remove-bag>Remove Bag</button>' +
+        '</div>';
+      }
+
+      this.selectedProducts.forEach(function(product, index) {
+        container.innerHTML += '<div class="ai-gift-builder-item-{{ ai_gen_id }}">' +
+          '<img src="' + product.image + '" class="ai-gift-builder-item-image-{{ ai_gen_id }}" alt="' + product.title + '">' +
+          '<div class="ai-gift-builder-item-info-{{ ai_gen_id }}">' +
+            '<div class="ai-gift-builder-item-name-{{ ai_gen_id }}">' + product.title + '</div>' +
+            '<div class="ai-gift-builder-item-price-{{ ai_gen_id }}">₹' + (product.price / 100).toFixed(2) + '</div>' +
+          '</div>' +
+          '<button class="ai-gift-builder-remove-btn-{{ ai_gen_id }}" data-remove-product="' + index + '">Remove</button>' +
+        '</div>';
+      }.bind(this));
+
+      if (!this.selectedBag && this.selectedProducts.length === 0) {
+        container.innerHTML = '<div class="ai-gift-builder-empty-state-{{ ai_gen_id }}">No items selected yet</div>';
+      }
+
+      var removeBagBtn = this.querySelector('[data-remove-bag]');
+      if (removeBagBtn) {
+        removeBagBtn.addEventListener('click', function() {
+          this.selectedBag = null;
+          this.querySelectorAll('.ai-gift-builder-bag-card-{{ ai_gen_id }}').forEach(function(c) {
+            c.classList.remove('selected');
+          });
+          this.renderModalItems();
+          this.updateStickyBar();
+          this.updateModalTotal();
+        }.bind(this));
+      }
+
+      this.querySelectorAll('[data-remove-product]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var index     = parseInt(btn.dataset.removeProduct);
+          var productId = this.selectedProducts[index].id;
+          this.selectedProducts.splice(index, 1);
+          var card = this.querySelector('[data-product-id="' + productId + '"]');
+          if (card) {
+            card.classList.remove('selected');
+            var addBtn = card.querySelector('[data-add-product]');
+            if (addBtn) { addBtn.classList.remove('added'); addBtn.textContent = 'Add'; }
+          }
+          this.renderModalItems();
+          this.updateStickyBar();
+          this.updateModalTotal();
+        }.bind(this));
+      }.bind(this));
+
+      this.updateModalTotal();
+    }
+
+    updateModalTotal() {
+      var qty          = parseInt(this.querySelector('[data-bag-quantity]').value) || 1;
+      var baseTotal    = this.calculateBaseTotal();
+      var discountPct  = this.getDiscountPct(qty);
+      var discountedTotal = baseTotal * qty * (1 - discountPct / 100);
+
+      var totalEl = this.querySelector('[data-modal-total]');
+      var origEl  = this.querySelector('[data-modal-original-price]');
+      var badgeEl = this.querySelector('[data-discount-badge]');
+
+      totalEl.textContent = '₹' + (discountedTotal / 100).toFixed(2);
+
+      if (discountPct > 0) {
+        var originalTotal = baseTotal * qty;
+        origEl.textContent = '₹' + (originalTotal / 100).toFixed(2);
+        origEl.style.display = '';
+        badgeEl.textContent = '🎉 ' + discountPct + '% bulk discount applied!';
+        badgeEl.classList.add('visible');
+        if (discountPct !== this._lastDiscountPct) {
+          this._lastDiscountPct = discountPct;
+          launchConfetti_{{ ai_gen_id }}();
+        }
+      } else {
+        origEl.style.display = 'none';
+        badgeEl.classList.remove('visible');
+        this._lastDiscountPct = 0;
+      }
+    }
+
+    /* ── CHECKOUT ── */
+    setupCheckout() {
+      window.addEventListener('pageshow', function(e) {
+    if (e.persisted) {
+      var checkoutBtn = this.querySelector('[data-checkout]');
+      if (checkoutBtn) {
+        checkoutBtn.disabled    = false;
+        checkoutBtn.textContent = 'Proceed to Checkout';
+      }
+    }
+  }.bind(this));
+      this.querySelector('[data-checkout]').addEventListener('click', async function() {
+        var checkoutBtn = this.querySelector('[data-checkout]');
+        checkoutBtn.disabled    = true;
+        checkoutBtn.textContent = 'Processing...';
+
+        var qty           = parseInt(this.querySelector('[data-bag-quantity]').value) || 1;
+        var customMessage = this.querySelector('[data-custom-message]').value;
+        var discountPct   = this.getDiscountPct(qty);
+        var items         = [];
+
+        if (this.selectedBag) items.push({ id: this.selectedBag.id, quantity: qty });
+        this.selectedProducts.forEach(function(product) {
+          items.push({ id: product.id, quantity: qty });
+        });
+
+        {% comment %} try {
+          var response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: items })
+          });
+
+          if (response.ok) {
+            var note = customMessage || '';
+            if (discountPct > 0) {
+              note += (note ? '\n' : '') + discountPct + '% bulk discount applied (' + qty + ' bags)';
+            }
+            if (note) {
+              await fetch('/cart/update.js', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ note: note })
+              });
+            }
+            window.location.href = '/checkout';
+          } else {
+            alert('Sorry, we don't have that quantity in stock. Please select a lower amount or check back later.');
+            checkoutBtn.disabled    = false;
+            checkoutBtn.textContent = 'Proceed to Checkout';
+          }
+        } catch (error) {
+          alert('Error adding items to cart. Please try again.');
+          checkoutBtn.disabled    = false;
+          checkoutBtn.textContent = 'Proceed to Checkout';
+        } {% endcomment %}
+        try {
+          await fetch('/cart/clear.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          var response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: items })
+          });
+
+          if (response.ok) {
+            var note = customMessage || '';
+            if (discountPct > 0) {
+              note += (note ? '\n' : '') + discountPct + '% bulk discount applied (' + qty + ' bags)';
+            }
+            if (note) {
+              await fetch('/cart/update.js', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ note: note })
+              });
+            }
+            window.location.href = '/checkout';
+          } else {
+            var errorData = await response.json();
+            var errorMessage = 'Error adding items to cart. Please try again.';
+            if (response.status === 422) {
+              var available = errorData.description?.match(/\d+/)?.[0];
+              errorMessage = available
+                ? `Only ${available} units available. Please adjust your quantity.`
+                : "Sorry, that quantity isn't available. Please select a lower amount.";
+            }
+            checkoutBtn.disabled    = false;
+            checkoutBtn.textContent = 'Proceed to Checkout';
+            alert(errorMessage);
+          }
+        } catch (error) {
+          alert('Error adding items to cart. Please try again.');
+          checkoutBtn.disabled    = false;
+          checkoutBtn.textContent = 'Proceed to Checkout';
+        }
+      }.bind(this));
+    }
+  }
+
+  customElements.define('return-gift-builder-{{ ai_gen_id }}', ReturnGiftBuilder{{ ai_gen_id }});
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Return gift builder",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Bag products"
+    },
+    {
+      "type": "product",
+      "id": "bag_product_1",
+      "label": "Bag product 1"
+    },
+    {
+      "type": "product",
+      "id": "bag_product_2",
+      "label": "Bag product 2"
+    },
+    {
+      "type": "product",
+      "id": "bag_product_3",
+      "label": "Bag product 3"
+    },
+    {
+      "type": "product",
+      "id": "bag_product_4",
+      "label": "Bag product 4"
+    },
+    {
+      "type": "header",
+      "content": "Gift products"
+    },
+    {
+      "type": "collection",
+      "id": "gift_collection",
+      "label": "Gift products collection"
+    },
+    {
+      "type": "text",
+      "id": "nudge_text",
+      "label": "Select-bag nudge message",
+      "default": "Please select a gift bag above to start adding gifts",
+      "info": "Shown below the carousel before a bag is chosen"
+    },
+    {
+      "type": "text",
+      "id": "products_heading",
+      "label": "Products heading",
+      "default": "Choose Your Gifts"
+    },
+    {
+      "type": "range",
+      "id": "infinite_scroll_batch",
+      "label": "Products loaded per scroll batch",
+      "min": 4,
+      "max": 24,
+      "step": 4,
+      "default": 8,
+      "info": "How many gift products to reveal each time the user scrolls to the bottom"
+    },
+    {
+      "type": "header",
+      "content": "Sounds – General"
+    },
+    {
+      "type": "text",
+      "id": "select_bag_sound",
+      "label": "Select-bag sound URL",
+      "info": "Paste the full URL of an MP3/WAV file (Shopify Files). Leave empty for built-in synth pop."
+    },
+    {
+      "type": "text",
+      "id": "modal_open_sound",
+      "label": "Modal-open sound URL",
+      "info": "Paste the full URL of an MP3/WAV file (Shopify Files). Leave empty for built-in synth tone."
+    },
+    {
+      "type": "header",
+      "content": "Sounds – Bag quantity milestones"
+    },
+    {
+      "type": "paragraph",
+      "content": "A celebratory sound and toast message fires the first time the customer reaches 5, 10, or 15 bags. Upload sound files via Settings → Files in your Shopify admin and paste the CDN URL here. Leave blank to use the built-in synthesised chord."
+    },
+    {
+      "type": "text",
+      "id": "milestone_5_sound",
+      "label": "5-bag milestone sound URL",
+      "info": "MP3/WAV CDN URL, or leave empty for built-in chord (C major)."
+    },
+    {
+      "type": "text",
+      "id": "milestone_5_label",
+      "label": "5-bag milestone toast message",
+      "default": "🎁 5 Bags – Great choice!",
+      "info": "Short celebratory message shown as a pop-up toast."
+    },
+    {
+      "type": "text",
+      "id": "milestone_10_sound",
+      "label": "10-bag milestone sound URL",
+      "info": "MP3/WAV CDN URL, or leave empty for built-in chord (E major)."
+    },
+    {
+      "type": "text",
+      "id": "milestone_10_label",
+      "label": "10-bag milestone toast message",
+      "default": "🎉 10 Bags – You're on a roll!",
+      "info": "Short celebratory message shown as a pop-up toast."
+    },
+    {
+      "type": "text",
+      "id": "milestone_15_sound",
+      "label": "15-bag milestone sound URL",
+      "info": "MP3/WAV CDN URL, or leave empty for built-in chord (G major)."
+    },
+    {
+      "type": "text",
+      "id": "milestone_15_label",
+      "label": "15-bag milestone toast message",
+      "default": "🏆 15 Bags – Amazing! You unlock the best discount!",
+      "info": "Short celebratory message shown as a pop-up toast."
+    },
+    {
+      "type": "header",
+      "content": "Bulk discounts"
+    },
+    {
+      "type": "range",
+      "id": "discount_tier_1_qty",
+      "label": "Tier 1 – minimum bags",
+      "min": 2,
+      "max": 50,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "discount_tier_1_pct",
+      "label": "Tier 1 – discount %",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "discount_tier_2_qty",
+      "label": "Tier 2 – minimum bags",
+      "min": 3,
+      "max": 100,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "discount_tier_2_pct",
+      "label": "Tier 2 – discount %",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Party confetti"
+    },
+    {
+      "type": "text",
+      "id": "confetti_colors",
+      "label": "Confetti colors (comma-separated hex values)",
+      "default": "#ff6b35,#f7c59f,#efefd0,#004e89,#1a936f,#c84b31,#f9c74f",
+      "info": "Enter hex color codes separated by commas."
+    },
+    {
+      "type": "range",
+      "id": "confetti_duration",
+      "label": "Confetti duration (seconds)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "carousel_bg_color",
+      "label": "Carousel background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "bag_card_bg",
+      "label": "Bag card background",
+      "default": "#A0522D"
+    },
+    {
+      "type": "color",
+      "id": "primary_color",
+      "label": "Primary color",
+      "default": "#C0622D"
+    },
+    {
+      "type": "color",
+      "id": "select_btn_color",
+      "label": "Select bag button",
+      "default": "#FFD700"
+    },
+    {
+      "type": "color",
+      "id": "cta_color",
+      "label": "CTA button color",
+      "default": "#FF8C42"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#E91E63"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "carousel_speed",
+      "label": "Carousel speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "Return gift builder"
+    }
+  ]
+}
+{% endschema %}

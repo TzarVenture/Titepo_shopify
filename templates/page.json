@@ -1,0 +1,335 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "image_banner_zUAYCf": {
+      "type": "image-banner",
+      "blocks": {
+        "heading_BR3XAy": {
+          "type": "heading",
+          "settings": {
+            "heading": "Return Gift Solutions",
+            "heading_size": "h1"
+          }
+        },
+        "text_aJL4xn": {
+          "type": "text",
+          "disabled": true,
+          "settings": {
+            "text": "Give customers details about the banner image(s) or content on the template.",
+            "text_style": "body"
+          }
+        },
+        "buttons_y3hYkN": {
+          "type": "buttons",
+          "disabled": true,
+          "settings": {
+            "button_label_1": "Button label",
+            "button_link_1": "",
+            "button_style_secondary_1": false,
+            "button_label_2": "Button label",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_BR3XAy",
+        "text_aJL4xn",
+        "buttons_y3hYkN"
+      ],
+      "disabled": true,
+      "custom_css": [
+        ".content-container--full-width-mobile {background: none;}",
+        ".banner__media {border-radius: 0px;}",
+        "@media screen and (min-width: 750px) {.banner__content {padding: 0; } .banner__heading {font-size: 25px; }}",
+        "@media (max-width: 450px) {.banner__box, .banner__content {position: absolute; padding: inherit; margin-top: 18px; } .banner__heading {font-size: 14px; }}",
+        "@media screen and (max-width: 1540px) {.page-width {max-width: none; }}"
+      ],
+      "name": "t:sections.image-banner.presets.name",
+      "settings": {
+        "page_full_width": true,
+        "page_full_width_spacing": false,
+        "image": "shopify://shop_images/Untitled_design_-_2026-05-19T165411.369.png",
+        "image_overlay_opacity": 0,
+        "image_height": "small",
+        "adapt_height_first_image": true,
+        "desktop_content_position": "middle-center",
+        "show_text_box": true,
+        "desktop_content_alignment": "center",
+        "color_scheme": "background-1",
+        "mobile_content_alignment": "center",
+        "stack_images_on_mobile": true,
+        "show_text_below": true,
+        "margin_top": 20,
+        "margin_bottom": 0,
+        "custom_class_name": ""
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "padding_top": 100,
+        "padding_bottom": 40
+      }
+    },
+    "breadcrumb_Ea3rDx": {
+      "type": "breadcrumb",
+      "custom_css": [
+        "@media (max-width: 450px) {.breadcrumb_title {margin: inherit; }}",
+        ".breadcrumb {border-radius: 0px;}",
+        ".breadcrumb_title {font-weight: normal;}",
+        ".breadcrumb:before {opacity: 0;}",
+        "@media (min-width: 1000px) {.breadcrumb_title {font-size: 30px; }}"
+      ],
+      "name": "t:sections.breadcrumb.presets.name",
+      "settings": {
+        "page_full_width": true,
+        "page_full_width_spacing": false,
+        "use_breadcrumb_title": false,
+        "breadcrumb_image": "shopify://shop_images/titepo_new_banner.png",
+        "breadcrumb_style": "center",
+        "image_overlay_opacity": 40,
+        "color_scheme": "background-1",
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    },
+    "177788140450b93c74": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_3129aa8_rBbK4B": {
+          "type": "ai_gen_block_3129aa8",
+          "disabled": true,
+          "settings": {
+            "desktop_width_percent": 100,
+            "background_color": "#faf8f5",
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "step_spacing": 40,
+            "mobile_spacing": 40,
+            "image_size": 120,
+            "image_background": "#ffffff",
+            "border_color": "#c87d5a",
+            "border_thickness": 2,
+            "border_spacing": 12,
+            "content_spacing": 20,
+            "title_size": 18,
+            "title_weight": "700",
+            "title_color": "#000000",
+            "title_spacing": 8,
+            "description_size": 14,
+            "description_color": "#666666",
+            "arrow_size": 24,
+            "arrow_color": "#c87d5a",
+            "step_1_enabled": true,
+            "step_1_image": "shopify://shop_images/615LIOkZ1ML._SX679_-removebg-preview.png",
+            "step_1_title": "Select Bag",
+            "step_1_description": "Step 1",
+            "step_2_enabled": true,
+            "step_2_image": "shopify://shop_images/61ZcmJ5pM_L._SX679_-removebg-preview.png",
+            "step_2_title": "Choose Gifts",
+            "step_2_description": "Step 2",
+            "step_3_enabled": true,
+            "step_3_title": "Review Bag",
+            "step_3_description": "Step 3",
+            "step_4_enabled": true,
+            "step_4_title": "Checkout",
+            "step_4_description": "Step 4"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_3129aa8_rBbK4B"
+      ],
+      "settings": {}
+    },
+    "blocks_ANxCpi": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_1a1e7f7_mUdFFh": {
+          "type": "ai_gen_block_1a1e7f7",
+          "settings": {
+            "heading": "",
+            "steps_count": 4,
+            "desktop_width_percent": 100,
+            "section_padding": 40,
+            "heading_size": 32,
+            "heading_color": "#000000",
+            "arrow_style": "arrow",
+            "arrow_size": 30,
+            "arrow_color": "#000000",
+            "step_background": "#ffffff",
+            "step_border_radius": 12,
+            "icon_size": 60,
+            "icon_background": "#ffffff",
+            "icon_color": "#ffffff",
+            "step_title_size": 18,
+            "step_title_color": "#a67d44",
+            "step_description_size": 14,
+            "step_description_color": "#666666",
+            "step_1_icon": "shopify://shop_images/parcel.png",
+            "step_1_title": "Select Bag",
+            "step_1_description": "Step 1",
+            "step_2_icon": "shopify://shop_images/gift.png",
+            "step_2_title": "Choose Gifts",
+            "step_2_description": "Step 2",
+            "step_3_icon": "shopify://shop_images/shopping-cart.png",
+            "step_3_title": "Review Bag",
+            "step_3_description": "Step 3",
+            "step_4_icon": "shopify://shop_images/secure.png",
+            "step_4_title": "Checkout",
+            "step_4_description": "Step 4",
+            "step_5_title": "Step 5",
+            "step_5_description": "Description for step 5"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_1a1e7f7_mUdFFh"
+      ],
+      "custom_css": [
+        "@media (max-width: 480px) {.ai-process-steps__grid-at1dnamlhqjy3y1y3eaigenblock1a1e7f7mudffh {gap: 0px; } .ai-process-steps__item-at1dnamlhqjy3y1y3eaigenblock1a1e7f7mudffh {padding: 0px; }}"
+      ],
+      "name": "Process steps",
+      "settings": {}
+    },
+    "177788527566caebae": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_079bb4d_eWDdDM": {
+          "type": "ai_gen_block_079bb4d",
+          "disabled": true,
+          "settings": {
+            "products": [
+              "3d-squishy-duck-notebook"
+            ],
+            "button_text": "Select bag",
+            "slides_per_view": 4,
+            "mobile_slides_per_view": 1,
+            "gap": 16,
+            "autoplay_delay": 3,
+            "show_navigation": true,
+            "show_dots": true,
+            "desktop_width_percent": 100,
+            "background_color": "#ffffff",
+            "card_background": "#ffffff",
+            "title_color": "#000000",
+            "price_color": "#666666",
+            "button_color": "#000000",
+            "button_text_color": "#ffffff",
+            "button_hover_color": "#333333",
+            "nav_button_color": "#ffffff",
+            "nav_button_icon_color": "#000000",
+            "nav_button_hover_color": "#f4f4f4",
+            "dot_color": "#cccccc",
+            "dot_active_color": "#000000",
+            "padding": 20,
+            "border_radius": 0,
+            "card_border_radius": 8,
+            "card_padding": 16,
+            "button_border_radius": 4,
+            "title_size": 16,
+            "price_size": 14
+          },
+          "blocks": {}
+        },
+        "ai_gen_block_48d3be3_xqTCgC": {
+          "type": "ai_gen_block_48d3be3",
+          "disabled": true,
+          "settings": {
+            "title": "Build Your Custom Gift Bag",
+            "description": "Select your favorite products to create the perfect gift bag",
+            "collection": "lunch-box",
+            "background_color": "#ffffff",
+            "text_color": "#000000",
+            "primary_color": "#e8630a",
+            "title_size": 32,
+            "description_size": 16,
+            "card_radius": 12,
+            "button_radius": 8,
+            "modal_radius": 12,
+            "section_padding": 40
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_079bb4d_eWDdDM",
+        "ai_gen_block_48d3be3_xqTCgC"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "177789169221d85fa6": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_1fb38a5_HpHqb9": {
+          "type": "ai_gen_block_1fb38a5",
+          "settings": {
+            "bag_product_1": "animal-theme",
+            "bag_product_2": "birthday-theme",
+            "bag_product_3": "jungle-theme",
+            "bag_product_4": "princess-theme",
+            "gift_collection": "return-gift",
+            "nudge_text": "Please select a gift bag above to start adding gifts",
+            "products_heading": "Choose Your Gifts",
+            "infinite_scroll_batch": 8,
+            "select_bag_sound": "https://cdn.shopify.com/s/files/1/0735/1536/8623/files/clideo_editor_563c9df84d3f4ea9938e604c2a11a0a4.mp3?v=1778915121",
+            "modal_open_sound": "",
+            "milestone_5_sound": "",
+            "milestone_5_label": "",
+            "milestone_10_sound": "https://cdn.shopify.com/s/files/1/0735/1536/8623/files/download_2.mp3?v=1778915122",
+            "milestone_10_label": "🎉 10 Bags – You're on a roll!",
+            "milestone_15_sound": "https://cdn.shopify.com/s/files/1/0735/1536/8623/files/download_2.mp3?v=1778915122",
+            "milestone_15_label": "🏆 15 Bags – Amazing! You unlock the best discount!",
+            "discount_tier_1_qty": 10,
+            "discount_tier_1_pct": 5,
+            "discount_tier_2_qty": 15,
+            "discount_tier_2_pct": 10,
+            "confetti_colors": "#ff6b35,#f7c59f,#efefd0,#004e89,#1a936f,#c84b31,#f9c74f",
+            "confetti_duration": 4,
+            "carousel_bg_color": "#ffffff",
+            "bag_card_bg": "#efe8e0",
+            "primary_color": "#a67d44",
+            "select_btn_color": "#a67d44",
+            "cta_color": "#a67d44",
+            "price_color": "#000000",
+            "card_radius": 12,
+            "carousel_speed": 30
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_1fb38a5_HpHqb9"
+      ],
+      "custom_css": [
+        ".ai-gift-builder-modal-header-awufhohnnc0rzthvumaigenblock1fb38a5hphqb9 {padding: 0 24px;}",
+        ".ai-gift-builder-select-btn-awvpfeue0oxjaa01oyaigenblock1fb38a5hphqb9 {background-color: #a67d44; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.3s ease;}"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "image_banner_zUAYCf",
+    "main",
+    "breadcrumb_Ea3rDx",
+    "177788140450b93c74",
+    "blocks_ANxCpi",
+    "177788527566caebae",
+    "177789169221d85fa6"
+  ]
+}

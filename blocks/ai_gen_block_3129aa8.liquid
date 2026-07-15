@@ -1,0 +1,544 @@
+{% doc %}
+  @prompt
+    Create a horizontal step-by-step process section with 4 steps separated by arrow icons (→) between them. Each step has: a circular placeholder image at the top (styled with a decorative double-circle border effect in warm/terracotta tones), a bold title below the image (e.g. "Select Bag", "Choose Gifts", "Review Bag", "Checkout"), and a small muted description/subtitle below the title (e.g. "Step 1", "Step 2", etc.). The arrows between steps should be simple right-pointing arrows (→) centered vertically between the circular images. The section background should be a warm cream/off-white color. The layout should be fully responsive — stacking vertically on mobile. All 4 steps and their content (image, title, description) should be customizable via theme editor settings. Use placeholder images for the circular icons.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-process-steps-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.padding_top }}px 20px {{ block.settings.padding_bottom }}px;
+  }
+
+  .ai-process-steps-container-{{ ai_gen_id }} {
+    max-width: {{ block.settings.desktop_width_percent }}%;
+    margin: 0 auto;
+  }
+
+  .ai-process-steps-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: {{ block.settings.step_spacing }}px;
+  }
+
+  .ai-process-step-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 1;
+    max-width: 250px;
+  }
+
+  .ai-process-step-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: {{ block.settings.image_size }}px;
+    height: {{ block.settings.image_size }}px;
+    margin-bottom: {{ block.settings.content_spacing }}px;
+  }
+
+  .ai-process-step-image-outer-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: {{ block.settings.border_thickness }}px solid {{ block.settings.border_color }};
+  }
+
+  .ai-process-step-image-inner-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - {{ block.settings.border_spacing }}px);
+    height: calc(100% - {{ block.settings.border_spacing }}px);
+    border-radius: 50%;
+    border: {{ block.settings.border_thickness }}px solid {{ block.settings.border_color }};
+    overflow: hidden;
+    background-color: {{ block.settings.image_background }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-process-step-image-inner-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-process-step-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-process-step-image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-process-step-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: {{ block.settings.title_weight }};
+    color: {{ block.settings.title_color }};
+    margin: 0 0 {{ block.settings.title_spacing }}px;
+    line-height: 1.3;
+  }
+
+  .ai-process-step-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.description_color }};
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .ai-process-arrow-{{ ai_gen_id }} {
+    flex-shrink: 0;
+    font-size: {{ block.settings.arrow_size }}px;
+    color: {{ block.settings.arrow_color }};
+    margin-bottom: {{ block.settings.image_size | plus: block.settings.content_spacing }}px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-process-steps-wrapper-{{ ai_gen_id }} {
+      gap: {{ block.settings.step_spacing | times: 0.7 }}px;
+    }
+
+    .ai-process-step-image-wrapper-{{ ai_gen_id }} {
+      width: {{ block.settings.image_size | times: 0.8 }}px;
+      height: {{ block.settings.image_size | times: 0.8 }}px;
+    }
+
+    .ai-process-step-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.9 }}px;
+    }
+
+    .ai-process-step-description-{{ ai_gen_id }} {
+      font-size: {{ block.settings.description_size | times: 0.9 }}px;
+    }
+
+    .ai-process-arrow-{{ ai_gen_id }} {
+      font-size: {{ block.settings.arrow_size | times: 0.8 }}px;
+      margin-bottom: {{ block.settings.image_size | times: 0.8 | plus: block.settings.content_spacing }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-process-steps-wrapper-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: {{ block.settings.mobile_spacing }}px;
+    }
+
+    .ai-process-step-{{ ai_gen_id }} {
+      max-width: 100%;
+    }
+
+    .ai-process-arrow-{{ ai_gen_id }} {
+      transform: rotate(90deg);
+      margin-bottom: 0;
+    }
+  }
+{% endstyle %}
+
+<process-steps-{{ ai_gen_id }} class="ai-process-steps-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-process-steps-container-{{ ai_gen_id }}">
+    <div class="ai-process-steps-wrapper-{{ ai_gen_id }}">
+      {% for i in (1..4) %}
+        {% liquid
+          assign step_enabled_key = 'step_' | append: i | append: '_enabled'
+          assign step_image_key = 'step_' | append: i | append: '_image'
+          assign step_title_key = 'step_' | append: i | append: '_title'
+          assign step_description_key = 'step_' | append: i | append: '_description'
+
+          assign step_enabled = block.settings[step_enabled_key]
+          assign step_image = block.settings[step_image_key]
+          assign step_title = block.settings[step_title_key]
+          assign step_description = block.settings[step_description_key]
+        %}
+
+        {% if step_enabled %}
+          <div class="ai-process-step-{{ ai_gen_id }}">
+            <div class="ai-process-step-image-wrapper-{{ ai_gen_id }}">
+              <div class="ai-process-step-image-outer-{{ ai_gen_id }}"></div>
+              <div class="ai-process-step-image-inner-{{ ai_gen_id }}">
+                {% if step_image %}
+                  <img
+                    src="{{ step_image | image_url: width: 400 }}"
+                    alt="{{ step_title | escape }}"
+                    loading="lazy"
+                    width="400"
+                    height="400"
+                  >
+                {% else %}
+                  <div class="ai-process-step-image-placeholder-{{ ai_gen_id }}">
+                    {{ 'image' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+            {% if step_title != blank %}
+              <h3 class="ai-process-step-title-{{ ai_gen_id }}">{{ step_title }}</h3>
+            {% endif %}
+            {% if step_description != blank %}
+              <p class="ai-process-step-description-{{ ai_gen_id }}">{{ step_description }}</p>
+            {% endif %}
+          </div>
+
+          {% if i < 4 %}
+            {% liquid
+              assign next_step_enabled_key = 'step_' | append: i | plus: 1 | append: '_enabled'
+              assign next_step_enabled = block.settings[next_step_enabled_key]
+            %}
+            {% if next_step_enabled %}
+              <div class="ai-process-arrow-{{ ai_gen_id }}" aria-hidden="true">→</div>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</process-steps-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ProcessSteps{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+      }
+    }
+
+    customElements.define('process-steps-{{ ai_gen_id }}', ProcessSteps{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Process steps",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#faf8f5"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "step_spacing",
+      "label": "Step spacing",
+      "min": 20,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_spacing",
+      "label": "Mobile spacing",
+      "min": 20,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Image style"
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "label": "Image size",
+      "min": 80,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "color",
+      "id": "image_background",
+      "label": "Image background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#c87d5a"
+    },
+    {
+      "type": "range",
+      "id": "border_thickness",
+      "label": "Border thickness",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "border_spacing",
+      "label": "Border spacing",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "content_spacing",
+      "label": "Content spacing",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Title style"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "title_weight",
+      "label": "Title weight",
+      "options": [
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "title_spacing",
+      "label": "Title spacing",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Description style"
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Arrow style"
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow size",
+      "min": 20,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow color",
+      "default": "#c87d5a"
+    },
+    {
+      "type": "header",
+      "content": "Step 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "step_1_enabled",
+      "label": "Enable step 1",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "step_1_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "step_1_title",
+      "label": "Title",
+      "default": "Select Bag"
+    },
+    {
+      "type": "text",
+      "id": "step_1_description",
+      "label": "Description",
+      "default": "Step 1"
+    },
+    {
+      "type": "header",
+      "content": "Step 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "step_2_enabled",
+      "label": "Enable step 2",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "step_2_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "step_2_title",
+      "label": "Title",
+      "default": "Choose Gifts"
+    },
+    {
+      "type": "text",
+      "id": "step_2_description",
+      "label": "Description",
+      "default": "Step 2"
+    },
+    {
+      "type": "header",
+      "content": "Step 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "step_3_enabled",
+      "label": "Enable step 3",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "step_3_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "step_3_title",
+      "label": "Title",
+      "default": "Review Bag"
+    },
+    {
+      "type": "text",
+      "id": "step_3_description",
+      "label": "Description",
+      "default": "Step 3"
+    },
+    {
+      "type": "header",
+      "content": "Step 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "step_4_enabled",
+      "label": "Enable step 4",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "step_4_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "step_4_title",
+      "label": "Title",
+      "default": "Checkout"
+    },
+    {
+      "type": "text",
+      "id": "step_4_description",
+      "label": "Description",
+      "default": "Step 4"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Process steps"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,288 @@
+{%- assign dt_mega = false -%}
+{%- assign primary = false -%}
+
+{%- if link.levels == 1 -%}
+  {%- assign primary = true -%}
+{%- endif -%}
+
+{%- assign secondary = false -%}
+
+{%- if link.levels == 2 -%}
+  {%- assign secondary = true -%}
+{%- endif -%}
+
+{% if section.settings.enable_new %}
+  {% assign new_tag = section.settings.new_tags | split: "," | strip | downcase | handle %}
+  {% assign new_label = section.settings.new_txt %}
+{% endif %}
+
+{% if section.settings.enable_sale %}
+  {% assign sale_tag = section.settings.sale_tags | split: "," | strip | downcase | handle %}
+  {% assign sale_label = section.settings.sale_txt %}
+{% endif %}
+
+{% if section.settings.enable_hot %}
+  {% assign hot_tag = section.settings.hot_tags | split: "," | strip | downcase | handle %}
+  {% assign hot_label = section.settings.hot_txt %}
+{% endif %}
+
+{%- for block in section.blocks -%}
+
+  {% for i in (1..5) %}
+
+    {%- assign megamenu_title = '' -%}
+    {%- assign link_title = link.title | escape | strip | handleize -%}
+    {%- assign dt_menu_pick = i | prepend: 'mega_' -%}
+
+    {% if block.settings[dt_menu_pick] != blank %}
+
+      {% assign megamenu_title = block.settings[dt_menu_pick] | handleize %}
+
+      {%- if link_title == megamenu_title -%}
+
+        {% assign columnSize = block.settings.mega_columns %}
+        {% assign tabColumnSize = block.settings.tab_columns %}
+
+        {% if block.settings.row_reverse %}
+          {% assign reverse = true %}
+        {% endif %}
+
+        {% assign tabStyle = block.settings.tab-menu %}
+        {% assign custom_megamenu_width = block.settings.custom_megamenu_width %}
+        {% assign showContainerWidth = block.settings.enable_custom_width %}
+
+        {% if showContainerWidth and custom_megamenu_width == 100 %}
+          {% assign MenuContainerStyle = custom_megamenu_width %}
+        {% endif %}
+
+        {% assign blockType = block.type %}
+        {% assign blockID = block.id %}
+
+        {%- assign dt_mega = true -%}
+
+      {%- endif -%}
+
+    {% endif %}
+
+  {% endfor %}
+
+{%- endfor -%}
+
+<li class="
+  {{ link.levels }}
+  top-level-link
+  {% if dt_mega %}has-mega-menu dt-sc-primary{% endif %}
+  {% if secondary %}dt-sc-secondary{% endif %}
+  {% if link.active %}active{% endif %}
+  {% if primary or secondary or dt_mega %}menu-item-has-children{% endif %}
+">
+
+  <div class="megamenu_megamenu {% if dt_mega %}mega-menu{% endif %}">
+
+    <a href="{{ link.url }}" class="dt-sc-nav-link dropdown">
+
+      {% assign mainTag = link.handle %}
+
+      {% if sale_tag contains mainTag %}
+        <em class="sale tag">{{ sale_label }}</em>
+      {% elsif new_tag contains mainTag %}
+        <em class="new tag">{{ new_label }}</em>
+      {% elsif hot_tag contains mainTag %}
+        <em class="hot tag">{{ hot_label }}</em>
+      {% endif %}
+
+      <span data-hover="{{ link.title | escape }}">
+        {{ link.title | escape }}
+      </span>
+
+      {% if primary or secondary or dt_mega %}
+        <span class="dt-sc-caret"></span>
+      {% endif %}
+
+    </a>
+
+    {% if dt_mega %}
+
+      <div class="sub-menu-block block-{{ blockID }}-type mega-menu__content" style="display:none">
+
+        <div class="submenu_inner">
+          <h3>Shop By Categories</h3>
+          <div class="dt-sc-dropdown-menu dt-sc--main-menu--mega">
+
+            <ul class="sub-menu-lists">
+
+              {%- if link.links != blank -%}
+
+                {%- for child_link in link.links limit: 6 -%}
+
+                  <li class="mega-category-item">
+
+                    <a href="{{ child_link.url }}" class="mega-category-link">
+
+                      <div class="mega-category-image">
+
+                        {% if child_link.object.featured_image != blank %}
+
+                          <img
+                            src="{{ child_link.object.featured_image | image_url: width: 300 }}"
+                            alt="{{ child_link.title }}"
+                            loading="lazy"
+                            width="300"
+                            height="300"
+                          >
+
+                        {% elsif child_link.object.image != blank %}
+
+                          <img
+                            src="{{ child_link.object.image | image_url: width: 300 }}"
+                            alt="{{ child_link.title }}"
+                            loading="lazy"
+                            width="300"
+                            height="300"
+                          >
+
+                        {% else %}
+
+                          <img
+                            src="{{ 'placeholder-image.png' | asset_url }}"
+                            alt="{{ child_link.title }}"
+                            loading="lazy"
+                            width="300"
+                            height="300"
+                          >
+
+                        {% endif %}
+
+                      </div>
+
+                      <span class="mega-category-title">
+                        {{ child_link.title }}
+                      </span>
+
+                    </a>
+
+                  </li>
+
+                {%- endfor -%}
+
+              {% endif %}
+
+            </ul>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    {% endif %}
+
+  </div>
+
+</li>
+
+
+<style>
+  .submenu_inner h3 {
+    text-align: center;
+    width: 100%;
+    margin-top: 20px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 0px;
+}
+.sub-menu-lists {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    padding: 20px;
+    margin: 0;
+    list-style: none;
+}
+
+.sub-menu-lists .mega-category-item {
+    width: auto !important;
+    flex: 0 0 auto;
+    text-align: center;
+}
+
+.sub-menu-lists .mega-category-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+}
+.sub-menu-lists {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 35px;
+    padding: 25px 20px;
+    margin: 0;
+    list-style: none;
+}
+
+.mega-category-item {
+    text-align: center;
+    list-style: none;
+}
+
+.mega-category-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+}
+
+.mega-category-image {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffdede, #ffeaea);
+    margin-bottom: 14px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mega-category-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mega-category-link:hover .mega-category-image {
+    transform: translateY(-5px);
+}
+
+.mega-category-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: #111;
+    line-height: 1.4;
+}
+
+@media screen and (max-width: 768px) {
+
+    .sub-menu-lists {
+        gap: 18px;
+    }
+
+    .mega-category-image {
+        width: 90px;
+        height: 90px;
+    }
+
+    .mega-category-title {
+        font-size: 14px;
+    }
+
+}
+
+</style>

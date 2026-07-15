@@ -1,0 +1,474 @@
+{% doc %}
+  @prompt
+    Fix the gift bag selection bug in blocks/ai_gen_block_1fb38a5.liquid. The carousel duplicates bag cards for auto-scroll, but cloned cards don't have click event listeners attached, so when a customer clicks a duplicated card, this.selectedBag remains null and the bag (₹120) is not added to the cart at checkout. Fix this by using event delegation on the carousel container instead of attaching listeners directly to each card, so both original and cloned cards trigger the selection. Also ensure that when a bag card is clicked (original or clone), the selected class is applied to ALL cards with the same data-bag-id (both the original and its duplicate), and this.selectedBag is correctly set. The checkout code already correctly adds this.selectedBag to the cart via /cart/add.js if it is not null.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-gift-bag-selector-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    padding: 40px 20px;
+    background-color: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+  }
+
+  .ai-gift-bag-selector__title-{{ ai_gen_id }} {
+    text-align: center;
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 24px;
+  }
+
+  .ai-gift-bag-selector__carousel-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+    max-width: 100%;
+  }
+
+  .ai-gift-bag-selector__carousel-{{ ai_gen_id }} {
+    display: flex;
+    gap: 16px;
+    transition: transform 0.5s ease;
+  }
+
+  .ai-gift-bag-selector__card-{{ ai_gen_id }} {
+    flex: 0 0 200px;
+    background: {{ block.settings.card_background }};
+    border: 2px solid {{ block.settings.card_border_color }};
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  .ai-gift-bag-selector__card-{{ ai_gen_id }}:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-gift-bag-selector__card-{{ ai_gen_id }}.selected {
+    border-color: {{ block.settings.selected_border_color }};
+    background: {{ block.settings.selected_background }};
+  }
+
+  .ai-gift-bag-selector__card-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+
+  .ai-gift-bag-selector__card-title-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 600;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 8px;
+  }
+
+  .ai-gift-bag-selector__card-price-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.price_color }};
+    margin: 0;
+  }
+
+  .ai-gift-bag-selector__checkout-btn-{{ ai_gen_id }} {
+    display: block;
+    margin: 24px auto 0;
+    padding: 14px 32px;
+    background-color: {{ block.settings.button_color }};
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-gift-bag-selector__checkout-btn-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_color }};
+  }
+
+  .ai-gift-bag-selector__message-{{ ai_gen_id }} {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+  }
+{% endstyle %}
+
+<gift-bag-selector-{{ ai_gen_id }}
+  class="ai-gift-bag-selector-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <h2 class="ai-gift-bag-selector__title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+
+  <div class="ai-gift-bag-selector__carousel-wrapper-{{ ai_gen_id }}">
+    <div class="ai-gift-bag-selector__carousel-{{ ai_gen_id }}" data-carousel>
+      {% if block.settings.bag_1_product %}
+        <div
+          class="ai-gift-bag-selector__card-{{ ai_gen_id }}"
+          data-bag-id="bag-1"
+          data-variant-id="{{ block.settings.bag_1_product.selected_or_first_available_variant.id }}"
+          data-price="{{ block.settings.bag_1_product.price }}"
+        >
+          {% if block.settings.bag_1_product.featured_image %}
+            <img
+              src="{{ block.settings.bag_1_product.featured_image | image_url: width: 200 }}"
+              alt="{{ block.settings.bag_1_product.title }}"
+              class="ai-gift-bag-selector__card-image-{{ ai_gen_id }}"
+              loading="lazy"
+            >
+          {% endif %}
+          <h3 class="ai-gift-bag-selector__card-title-{{ ai_gen_id }}">{{ block.settings.bag_1_product.title }}</h3>
+          <p class="ai-gift-bag-selector__card-price-{{ ai_gen_id }}">{{ block.settings.bag_1_product.price | money }}</p>
+        </div>
+      {% endif %}
+
+      {% if block.settings.bag_2_product %}
+        <div
+          class="ai-gift-bag-selector__card-{{ ai_gen_id }}"
+          data-bag-id="bag-2"
+          data-variant-id="{{ block.settings.bag_2_product.selected_or_first_available_variant.id }}"
+          data-price="{{ block.settings.bag_2_product.price }}"
+        >
+          {% if block.settings.bag_2_product.featured_image %}
+            <img
+              src="{{ block.settings.bag_2_product.featured_image | image_url: width: 200 }}"
+              alt="{{ block.settings.bag_2_product.title }}"
+              class="ai-gift-bag-selector__card-image-{{ ai_gen_id }}"
+              loading="lazy"
+            >
+          {% endif %}
+          <h3 class="ai-gift-bag-selector__card-title-{{ ai_gen_id }}">{{ block.settings.bag_2_product.title }}</h3>
+          <p class="ai-gift-bag-selector__card-price-{{ ai_gen_id }}">{{ block.settings.bag_2_product.price | money }}</p>
+        </div>
+      {% endif %}
+
+      {% if block.settings.bag_3_product %}
+        <div
+          class="ai-gift-bag-selector__card-{{ ai_gen_id }}"
+          data-bag-id="bag-3"
+          data-variant-id="{{ block.settings.bag_3_product.selected_or_first_available_variant.id }}"
+          data-price="{{ block.settings.bag_3_product.price }}"
+        >
+          {% if block.settings.bag_3_product.featured_image %}
+            <img
+              src="{{ block.settings.bag_3_product.featured_image | image_url: width: 200 }}"
+              alt="{{ block.settings.bag_3_product.title }}"
+              class="ai-gift-bag-selector__card-image-{{ ai_gen_id }}"
+              loading="lazy"
+            >
+          {% endif %}
+          <h3 class="ai-gift-bag-selector__card-title-{{ ai_gen_id }}">{{ block.settings.bag_3_product.title }}</h3>
+          <p class="ai-gift-bag-selector__card-price-{{ ai_gen_id }}">{{ block.settings.bag_3_product.price | money }}</p>
+        </div>
+      {% endif %}
+
+      {% if block.settings.bag_4_product %}
+        <div
+          class="ai-gift-bag-selector__card-{{ ai_gen_id }}"
+          data-bag-id="bag-4"
+          data-variant-id="{{ block.settings.bag_4_product.selected_or_first_available_variant.id }}"
+          data-price="{{ block.settings.bag_4_product.price }}"
+        >
+          {% if block.settings.bag_4_product.featured_image %}
+            <img
+              src="{{ block.settings.bag_4_product.featured_image | image_url: width: 200 }}"
+              alt="{{ block.settings.bag_4_product.title }}"
+              class="ai-gift-bag-selector__card-image-{{ ai_gen_id }}"
+              loading="lazy"
+            >
+          {% endif %}
+          <h3 class="ai-gift-bag-selector__card-title-{{ ai_gen_id }}">{{ block.settings.bag_4_product.title }}</h3>
+          <p class="ai-gift-bag-selector__card-price-{{ ai_gen_id }}">{{ block.settings.bag_4_product.price | money }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <button class="ai-gift-bag-selector__checkout-btn-{{ ai_gen_id }}" data-checkout-btn>
+    {{ block.settings.checkout_button_text }}
+  </button>
+
+  <div class="ai-gift-bag-selector__message-{{ ai_gen_id }}" data-message></div>
+</gift-bag-selector-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class GiftBagSelector{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.selectedBag = null;
+        this.carousel = null;
+        this.checkoutBtn = null;
+        this.messageEl = null;
+        this.autoScrollInterval = null;
+      }
+
+      connectedCallback() {
+        this.carousel = this.querySelector('[data-carousel]');
+        this.checkoutBtn = this.querySelector('[data-checkout-btn]');
+        this.messageEl = this.querySelector('[data-message]');
+
+        if (!this.carousel) return;
+
+        this.duplicateCards();
+        this.setupEventDelegation();
+        this.startAutoScroll();
+
+        if (this.checkoutBtn) {
+          this.checkoutBtn.addEventListener('click', () => this.handleCheckout());
+        }
+      }
+
+      duplicateCards() {
+        const cards = Array.from(this.carousel.querySelectorAll('.ai-gift-bag-selector__card-{{ ai_gen_id }}'));
+        cards.forEach(card => {
+          const clone = card.cloneNode(true);
+          this.carousel.appendChild(clone);
+        });
+      }
+
+      setupEventDelegation() {
+        this.carousel.addEventListener('click', (event) => {
+          const card = event.target.closest('.ai-gift-bag-selector__card-{{ ai_gen_id }}');
+          if (!card) return;
+
+          const bagId = card.getAttribute('data-bag-id');
+          const variantId = card.getAttribute('data-variant-id');
+          const price = card.getAttribute('data-price');
+
+          if (!bagId || !variantId) return;
+
+          this.selectedBag = {
+            id: variantId,
+            quantity: 1,
+            price: price
+          };
+
+          const allCards = this.carousel.querySelectorAll('.ai-gift-bag-selector__card-{{ ai_gen_id }}');
+          allCards.forEach(c => c.classList.remove('selected'));
+
+          const matchingCards = this.carousel.querySelectorAll(`[data-bag-id="${bagId}"]`);
+          matchingCards.forEach(c => c.classList.add('selected'));
+
+          this.showMessage('Gift bag selected!');
+        });
+      }
+
+      startAutoScroll() {
+        let scrollPosition = 0;
+        const scrollSpeed = 1;
+        const cardWidth = 216;
+
+        this.autoScrollInterval = setInterval(() => {
+          scrollPosition += scrollSpeed;
+          this.carousel.style.transform = `translateX(-${scrollPosition}px)`;
+
+          if (scrollPosition >= cardWidth * (this.carousel.children.length / 2)) {
+            scrollPosition = 0;
+            this.carousel.style.transform = `translateX(0)`;
+          }
+        }, 30);
+      }
+
+      async handleCheckout() {
+        if (!this.selectedBag) {
+          this.showMessage('Please select a gift bag first!');
+          return;
+        }
+
+        try {
+          const response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              id: this.selectedBag.id,
+              quantity: this.selectedBag.quantity
+            })
+          });
+
+          if (response.ok) {
+            this.showMessage('Gift bag added to cart!');
+            setTimeout(() => {
+              window.location.href = '/checkout';
+            }, 1000);
+          } else {
+            this.showMessage('Error adding gift bag to cart.');
+          }
+        } catch (error) {
+          this.showMessage('Error adding gift bag to cart.');
+        }
+      }
+
+      showMessage(text) {
+        if (this.messageEl) {
+          this.messageEl.textContent = text;
+        }
+      }
+
+      disconnectedCallback() {
+        if (this.autoScrollInterval) {
+          clearInterval(this.autoScrollInterval);
+        }
+      }
+    }
+
+    customElements.define('gift-bag-selector-{{ ai_gen_id }}', GiftBagSelector{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Gift bag selector",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Choose Your Gift Bag"
+    },
+    {
+      "type": "text",
+      "id": "checkout_button_text",
+      "label": "Checkout button text",
+      "default": "Proceed to Checkout"
+    },
+    {
+      "type": "header",
+      "content": "Gift bags"
+    },
+    {
+      "type": "product",
+      "id": "bag_1_product",
+      "label": "Gift bag 1"
+    },
+    {
+      "type": "product",
+      "id": "bag_2_product",
+      "label": "Gift bag 2"
+    },
+    {
+      "type": "product",
+      "id": "bag_3_product",
+      "label": "Gift bag 3"
+    },
+    {
+      "type": "product",
+      "id": "bag_4_product",
+      "label": "Gift bag 4"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f9f9f9"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "selected_border_color",
+      "label": "Selected border color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "selected_background",
+      "label": "Selected background",
+      "default": "#f0f4ff"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button hover color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Gift bag selector"
+    }
+  ]
+}
+{% endschema %}

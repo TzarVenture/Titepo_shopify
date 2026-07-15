@@ -1,0 +1,172 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "e0e317d7-f4e4-443a-8d9a-dd3eced24d2c": {
+      "type": "breadcrumb",
+      "custom_css": [
+        "@media (max-width: 450px) {.breadcrumb_title {margin: inherit; } .breadcrumb {margin-top: 10px; background-size: contain; }}",
+        ".breadcrumb {margin-top: 5px; border-radius: 0px;}"
+      ],
+      "settings": {
+        "page_full_width": true,
+        "page_full_width_spacing": false,
+        "use_breadcrumb_title": true,
+        "breadcrumb_image": "shopify://shop_images/Untitled_design_-_2026-05-19T165411.369.png",
+        "breadcrumb_style": "center",
+        "image_overlay_opacity": 0,
+        "color_scheme": "background-1",
+        "padding_top": 32,
+        "padding_bottom": 12
+      }
+    },
+    "177796042375ab0f9b": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_34db71a_EwEzBN": {
+          "type": "ai_gen_block_34db71a",
+          "settings": {
+            "heading": "<p><strong>We sell colourful happiness all over India</strong></p>",
+            "subheading": "<p>At <strong>Titepo</strong>, we specialize in offering unique, creative, and high-quality birthday party return gifts for kids. Since 2017, we have been helping parents create memorable celebrations with thoughtful gifts that childrentruly love. Our online store features a wide range of return gift options, including toys, games, stationery, craft kits,<a href=\"/pages/return-gift-solutions\" title=\"Return Gift Solutions\"> personalized return gift solutions</a>, and much more,all carefully selected to bring joy and excitement to every party.<br/><br/>We feel that <a href=\"/pages/return-gift-solutions\" title=\"Return Gift Solutions\">eco friendly return gift solutions for children</a> should be both fun and significant. That’s why our expert team carefully arranges every product to ensure it meets high standards of quality, safety, and creativity and, most importantly, your child’s inner desire. We are constantly exploring new and trending gift ideas to make every birthday celebration extra special. <br/><br/>Whether you are planning a first birthday party, a themed party celebration, or a school event, Titepo offers  <a href=\"/pages/return-gift-solutions\" title=\"Return Gift Solutions\">premium kids return gift solutions online</a> that leave a lasting impression on both kids and parents. Explore our collection and discover affordable, stylish, and memorable return gift ideas designed to make every celebration unforgettable. </p>",
+            "quote": "<p>Whether you are planning a first birthday party, a themed party celebration, or a school event, Titepo offers return gifts that leave a lasting impression on both kids and parents. Explore our collection and discover affordable, stylish, and memorable return gift ideas designed to make every celebration unforgettable. </p>",
+            "heading_size": 40,
+            "subheading_size": 18,
+            "quote_size": 16,
+            "text_spacing": 20,
+            "image": "shopify://shop_images/about-us-1.jpg",
+            "image_border_radius": 12,
+            "desktop_width_percent": 100,
+            "column_gap": 40,
+            "mobile_gap": 30,
+            "mobile_image_first": false,
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "padding_horizontal": 40,
+            "background_color": "#ffffff",
+            "heading_color": "#000000",
+            "subheading_color": "#666666",
+            "quote_color": "#333333",
+            "quote_border_color": "#000000",
+            "quote_border_width": 4,
+            "quote_padding": 20
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_34db71a_EwEzBN"
+      ],
+      "custom_css": [
+        ".ai-two-column-quote-ashfawevkmmtaz1d4qaigenblock34db71aewezbn {display: none;}"
+      ],
+      "settings": {}
+    },
+    "1777961608e6b8c2ca": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_89d5a8c_XQVc6h": {
+          "type": "ai_gen_block_89d5a8c",
+          "settings": {
+            "desktop_width_percent": 100,
+            "background_color": "#ffffff",
+            "section_padding": 40,
+            "border_radius": 0,
+            "column_gap": 40,
+            "mobile_gap": 30,
+            "main_image": "shopify://shop_images/about-us-2.jpg",
+            "image_border_radius": 8,
+            "content_padding": 0,
+            "heading": "<p><strong>Our Qualities</strong></p>",
+            "heading_size": 32,
+            "heading_color": "#000000",
+            "heading_margin": 16,
+            "description": "",
+            "description_size": 16,
+            "description_color": "#666666",
+            "description_margin": 30,
+            "points_gap": 20,
+            "point_icon_size": 50,
+            "point_icon_border_radius": 8,
+            "point_icon_gap": 15,
+            "point_title_size": 18,
+            "point_title_color": "#000000",
+            "point_title_margin": 5,
+            "point_description_size": 14,
+            "point_description_color": "#666666",
+            "point_1_icon": "shopify://shop_images/about-ico1.webp",
+            "point_1_title": "Packaging Sustainability",
+            "point_1_description": "<p>Earth-friendly and biodegradable packings to ensure you and your family’s safety.</p>",
+            "point_2_icon": "shopify://shop_images/about-ico2.webp",
+            "point_2_title": "Free Shipping Available",
+            "point_2_description": "<p>Free shipping over 500 Rs. </p>",
+            "point_3_icon": "shopify://shop_images/about-ico3.webp",
+            "point_3_title": "Delivering Across India",
+            "point_3_description": "<p>Premium gifts solutions on budget.Hustle-free, Pan-India shipping on just one click. </p>",
+            "point_4_icon": "shopify://shop_images/about-ico4.webp",
+            "point_4_title": "Product Variety",
+            "point_4_description": "<p>Attractive collection of toys such as soft toys, cars, theme-based toys, and water bottles. </p>"
+          },
+          "blocks": {}
+        },
+        "ai_gen_block_34db71a_CgznWg": {
+          "type": "ai_gen_block_34db71a",
+          "name": "Text with image",
+          "disabled": true,
+          "settings": {
+            "heading": "<p>Why parents love us and make us in high demand? </p>",
+            "subheading": "<p>We understand the needs of your children; we understand that you want to give the best valued <a href=\"/pages/return-gift-solutions\" title=\"Return Gift Solutions\">customized return gift solutions for parties</a> on your budget and that gifts should be child-safe products with no harmful chemical or sharpness at the edges. That is why we create collections of eco-friendly, child-friendly, luxury looking, creative-touch products, which are so popular among children. You can order for school event parties, birthday parties, and return gift birthday parties.  <br/><br/>Customer satisfaction is the main priority for us. From easy ordering to timely delivery, our dedicated support team ensures a smooth shopping experience for every customer. We proudly deliver <a href=\"/pages/return-gift-solutions\" title=\"Return Gift Solutions\">PAN India kids party return gift solutions</a>, including cities like Mumbai, Delhi, Bangalore, Kolkata, and Chennai, with free delivery available on eligible orders. </p>",
+            "quote": "",
+            "heading_size": 40,
+            "subheading_size": 18,
+            "quote_size": 16,
+            "text_spacing": 20,
+            "image_border_radius": 12,
+            "desktop_width_percent": 100,
+            "column_gap": 60,
+            "mobile_gap": 30,
+            "mobile_image_first": false,
+            "padding_top": 60,
+            "padding_bottom": 60,
+            "padding_horizontal": 40,
+            "background_color": "#ffffff",
+            "heading_color": "#000000",
+            "subheading_color": "#666666",
+            "quote_color": "#333333",
+            "quote_border_color": "#000000",
+            "quote_border_width": 4,
+            "quote_padding": 20
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_89d5a8c_XQVc6h",
+        "ai_gen_block_34db71a_CgznWg"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "e0e317d7-f4e4-443a-8d9a-dd3eced24d2c",
+    "177796042375ab0f9b",
+    "1777961608e6b8c2ca"
+  ]
+}

@@ -1,0 +1,913 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "de30d96f-0f15-4f71-a9e9-f10c67528af9": {
+      "type": "home-slider-width-tabs",
+      "blocks": {
+        "slider_tab_ttjhbt": {
+          "type": "slider_tab",
+          "settings": {
+            "show_content": true,
+            "background_color": "#ffffff",
+            "content_position": "center",
+            "text_alignment": "left",
+            "tab": "",
+            "tab_image": "shopify://shop_images/61TFLwQleIL._SX679_-removebg-preview.png",
+            "main_title": "Back to School!",
+            "main_title_size": "52",
+            "sub_title": "SUMMER SALE UPTO - 20% off",
+            "sub_title_size": "17",
+            "text": "Price From : Rs.1699",
+            "text_size": "16",
+            "link_text": "Buy Now",
+            "link": "shopify://products/titepo-waterproof-eva-cartoon-cute-baby-children-backpack-large-silicone-shoulder-kids-school-bag"
+          }
+        },
+        "slider_tab_tkHdjY": {
+          "type": "slider_tab",
+          "settings": {
+            "show_content": true,
+            "background_color": "#ffffff",
+            "content_position": "center",
+            "text_alignment": "left",
+            "tab": "",
+            "tab_image": "shopify://shop_images/615LIOkZ1ML._SX679_-removebg-preview.png",
+            "main_title": "Back to School!",
+            "main_title_size": "52",
+            "sub_title": "SUMMER SALE UPTO - 20% off",
+            "sub_title_size": "17",
+            "text": "Price From : Rs.1699",
+            "text_size": "16",
+            "link_text": "Buy Now",
+            "link": "shopify://products/titepo-waterproof-eva-cartoon-cute-baby-children-backpack-large-silicone-shoulder-kids-school-bag-1"
+          }
+        },
+        "60ae2b89-4d16-403a-a4ca-4bb7d1b94545": {
+          "type": "slider_tab",
+          "settings": {
+            "show_content": true,
+            "background_color": "",
+            "content_position": "center-left",
+            "text_alignment": "left",
+            "tab": "",
+            "tab_image": "shopify://shop_images/61ZcmJ5pM_L._SX679_-removebg-preview.png",
+            "main_title": "Back to School!",
+            "main_title_size": "52",
+            "sub_title": "SUMMER SALE UPTO - 20% off",
+            "sub_title_size": "17",
+            "text": "Price From : Rs.1699",
+            "text_size": "16",
+            "link_text": "Buy now",
+            "link": "shopify://products/titepo-waterproof-eva-cartoon-cute-baby-children-backpack-large-silicone-shoulder-kids-school-bag-2"
+          }
+        }
+      },
+      "block_order": [
+        "slider_tab_ttjhbt",
+        "slider_tab_tkHdjY",
+        "60ae2b89-4d16-403a-a4ca-4bb7d1b94545"
+      ],
+      "custom_css": [],
+      "settings": {
+        "page_full_width": true,
+        "page_full_width_spacing": false,
+        "title": "",
+        "heading_size": "h1",
+        "sub_heading": "",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "color_scheme": "background-1",
+        "slider_height": 500,
+        "slider_height_lap": 500,
+        "slider_height_tab": 400,
+        "slider_height_mobile": 400,
+        "padding_top": 60,
+        "padding_bottom": 0
+      }
+    },
+    "17793486099c11b234": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_6762408_DdXtRk": {
+          "type": "ai_gen_block_6762408",
+          "settings": {
+            "image": "shopify://shop_images/Untitled_design_-_2026-05-21T125520.130.png",
+            "desktop_width_percent": 100,
+            "background_color": "#cb952f",
+            "padding": 0,
+            "mobile_padding": 0,
+            "border_radius": 0,
+            "image_border_radius": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_6762408_DdXtRk"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "collection_list_gKxz49": {
+      "type": "collection-list",
+      "blocks": {
+        "featured_collection_Ptip37": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "cars"
+          }
+        },
+        "featured_collection_XJ7Q6c": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "bags"
+          }
+        },
+        "featured_collection_qTiyqB": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "drinkware"
+          }
+        },
+        "featured_collection_VedpWB": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "lunch-box"
+          }
+        },
+        "featured_collection_bPxbiG": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "mug"
+          }
+        },
+        "featured_collection_XeLnby": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "stationary"
+          }
+        }
+      },
+      "block_order": [
+        "featured_collection_Ptip37",
+        "featured_collection_XJ7Q6c",
+        "featured_collection_qTiyqB",
+        "featured_collection_VedpWB",
+        "featured_collection_bPxbiG",
+        "featured_collection_XeLnby"
+      ],
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "title": "Shop by Categories",
+        "heading_size": "h1",
+        "sub_heading": "",
+        "description": "Find the perfect toy from our most loved categories — learning, creative, fun and more.",
+        "button_label": "",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "image_ratio": "square",
+        "image_style": "default",
+        "columns_desktop": 5,
+        "color_scheme": "background-1",
+        "show_view_all": false,
+        "collection_layout": "defalut",
+        "collection_count": false,
+        "collection_description": true,
+        "padding_top": 60,
+        "padding_bottom": 0,
+        "swiper_enable": true,
+        "desktop_column": 6,
+        "laptop_column": 6,
+        "tablet_column": 3,
+        "mobile_column": 2,
+        "swiper_pagination": true,
+        "swiper_navigation": false,
+        "auto_play": 0,
+        "swipe_on_mobile": false,
+        "arrow_on_mobile": false,
+        "columns_mobile": "1"
+      }
+    },
+    "177728902302be9b1a": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_619d8d3_UWp4wL": {
+          "type": "ai_gen_block_619d8d3",
+          "settings": {
+            "desktop_width_percent": 100,
+            "gap": 20,
+            "columns_mobile": "2",
+            "image_aspect_ratio": "1/1",
+            "card_border_radius": 12,
+            "card_padding": 16,
+            "card_background": "#ffffff",
+            "text_color": "#000000",
+            "title_size": 12,
+            "description_size": 14,
+            "card_1_image": "shopify://shop_images/Mug_1-scaled-819x1024.webp",
+            "card_1_title": "Card Title 1",
+            "card_1_description": "Card description goes here",
+            "card_1_link": "shopify://collections/mug",
+            "card_2_image": "shopify://shop_images/Stationary_1-scaled-819x1024.webp",
+            "card_2_title": "Card Title 2",
+            "card_2_description": "Card description goes here",
+            "card_2_link": "shopify://collections/stationary",
+            "card_3_image": "shopify://shop_images/Lunch-Box_1-scaled-819x1024.webp",
+            "card_3_title": "Card Title 3",
+            "card_3_description": "Card description goes here",
+            "card_3_link": "shopify://collections/lunch-box",
+            "card_4_image": "shopify://shop_images/Drinkware_1-scaled-819x1024.webp",
+            "card_4_title": "Card Title 4",
+            "card_4_description": "Card description goes here",
+            "card_4_link": "shopify://collections/drinkware",
+            "card_5_image": "shopify://shop_images/Car_1-scaled-819x1024.webp",
+            "card_5_title": "Card Title 5",
+            "card_5_description": "Card description goes here",
+            "card_5_link": "shopify://collections/cars",
+            "card_6_image": "shopify://shop_images/Bags-scaled-819x1024.webp",
+            "card_6_title": "Card Title 6",
+            "card_6_description": "Card description goes here",
+            "card_6_link": "shopify://collections/bags",
+            "card_7_image": "shopify://shop_images/Action-figures-scaled-819x1024.webp",
+            "card_7_title": "Card Title 7",
+            "card_7_description": "Card description goes here",
+            "card_7_link": "",
+            "card_8_image": "shopify://shop_images/Soft-Toys-scaled-819x1024.webp",
+            "card_8_title": "Card Title 8",
+            "card_8_description": "Card description goes here",
+            "card_8_link": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_619d8d3_UWp4wL"
+      ],
+      "custom_css": [],
+      "name": "grid-section",
+      "settings": {}
+    },
+    "featured_collection_nMwcnb": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "title": "Featured Collection",
+        "heading_size": "h1",
+        "sub_heading": "",
+        "description": "",
+        "button_label": "Button label",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "collection": "new-arrival",
+        "products_to_show": 8,
+        "columns_desktop": 5,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "background-1",
+        "image_ratio": "portrait",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_new_tag": false,
+        "show_rating": false,
+        "enable_deal_banner": false,
+        "deal_banner_heading": "",
+        "deal_banner_text": "",
+        "deal_end_date": "",
+        "padding_top": 36,
+        "padding_bottom": 36,
+        "custom_class_name": "Default",
+        "swiper_enable": true,
+        "desktop_column": 6,
+        "laptop_column": 6,
+        "tablet_column": 3,
+        "mobile_column": 1,
+        "centered_slide": false,
+        "swiper_pagination": false,
+        "swiper_navigation": false,
+        "auto_play": 0,
+        "swipe_on_mobile": true,
+        "arrow_on_mobile": false,
+        "columns_mobile": "1"
+      }
+    },
+    "b5409111-7e78-4033-ba28-55b68defd75e": {
+      "type": "hotspot",
+      "blocks": {
+        "product_6pcDWK": {
+          "type": "product",
+          "settings": {
+            "product": "lightweight-waterproof-mini-backpack-green",
+            "top_position": 55,
+            "left_position": 8,
+            "text_position": "on-right"
+          }
+        },
+        "product_TVTiLr": {
+          "type": "product",
+          "settings": {
+            "product": "die-cast-sport-car-toy-red",
+            "top_position": 54,
+            "left_position": 48,
+            "text_position": "on-right"
+          }
+        },
+        "product_hD9HtA": {
+          "type": "product",
+          "settings": {
+            "product": "titepo-waterproof-eva-cartoon-cute-baby-children-backpack-large-silicone-shoulder-kids-school-bag",
+            "top_position": 77,
+            "left_position": 71,
+            "text_position": "on-left"
+          }
+        }
+      },
+      "block_order": [
+        "product_6pcDWK",
+        "product_TVTiLr",
+        "product_hD9HtA"
+      ],
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "color_scheme": "accent-1",
+        "title": "",
+        "heading_size": "h2",
+        "sub_heading": "",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "spot_image": "shopify://shop_images/Banner-products.webp",
+        "hotspot_tooltip_style": "style-3",
+        "hotspot_style": "style-1",
+        "icon_format": "simple-round",
+        "hotspot_size": 25,
+        "hotspot_outer_size": 2,
+        "hotspot_content_size": 260,
+        "hotspot_content_size_laptop": 260,
+        "hotspot_content_size_tablet": 245,
+        "hotspot_content_size_mobile": 250,
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    },
+    "1777295152f5a0e80c": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_4c5a53b_N7UXet": {
+          "type": "ai_gen_block_4c5a53b",
+          "settings": {
+            "marquee_text": "Look. Love. Shop! This season’s must-have toy sets.",
+            "font_size": 18,
+            "font_weight": "500",
+            "text_color": "#000000",
+            "background_color": "#fdc701",
+            "padding_vertical": 20,
+            "desktop_width_percent": 100,
+            "show_separator": true,
+            "separator_size": 6,
+            "separator_color": "#000000",
+            "item_spacing": 10,
+            "animation_speed": 10,
+            "pause_on_hover": true
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_4c5a53b_N7UXet"
+      ],
+      "settings": {}
+    },
+    "017cf3bf-a5db-4852-9878-772ee52b1972": {
+      "type": "featured-collection",
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "title": "New Arrivals",
+        "heading_size": "h2",
+        "sub_heading": "",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "collection": "new-arrival-1",
+        "products_to_show": 12,
+        "columns_desktop": 5,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "background-1",
+        "image_ratio": "portrait",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_new_tag": false,
+        "show_rating": false,
+        "enable_deal_banner": false,
+        "deal_banner_heading": "",
+        "deal_banner_text": "",
+        "deal_end_date": "",
+        "padding_top": 40,
+        "padding_bottom": 60,
+        "custom_class_name": "",
+        "swiper_enable": true,
+        "desktop_column": 6,
+        "laptop_column": 6,
+        "tablet_column": 3,
+        "mobile_column": 2,
+        "centered_slide": false,
+        "swiper_pagination": false,
+        "swiper_navigation": false,
+        "auto_play": 3,
+        "swipe_on_mobile": false,
+        "arrow_on_mobile": false,
+        "columns_mobile": "1"
+      }
+    },
+    "1779521568c88d7fae": {
+      "type": "apps",
+      "blocks": {
+        "gsc_instagram_feed_instafeed_A8ypAa": {
+          "type": "shopify://apps/gsc-instagram-feed/blocks/instafeed/96970b1b-b770-454f-b16b-51f47e1aa4ed",
+          "settings": {
+            "widget_id": "GSC-PRFuHmuTALOWeAh"
+          }
+        }
+      },
+      "block_order": [
+        "gsc_instagram_feed_instafeed_A8ypAa"
+      ],
+      "settings": {
+        "include_margins": false
+      }
+    },
+    "08d1e80c-b774-4489-9993-b73bf770b745": {
+      "type": "rich-text",
+      "blocks": {
+        "template--21842942394668__08d1e80c-b774-4489-9993-b73bf770b745-heading-1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Greatest prices and deals save 20%off baby",
+            "heading_size": "h2"
+          }
+        },
+        "template--21842942394668__08d1e80c-b774-4489-9993-b73bf770b745-button-1": {
+          "type": "button",
+          "settings": {
+            "button_label": "Shop Now",
+            "button_link": "shopify://collections/bath-toys",
+            "button_style_secondary": true
+          }
+        }
+      },
+      "block_order": [
+        "template--21842942394668__08d1e80c-b774-4489-9993-b73bf770b745-heading-1",
+        "template--21842942394668__08d1e80c-b774-4489-9993-b73bf770b745-button-1"
+      ],
+      "disabled": true,
+      "custom_css": [],
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "color_scheme": "background-1",
+        "padding_top": 32,
+        "padding_bottom": 20
+      }
+    },
+    "testimonials_kTLWTx": {
+      "type": "testimonials",
+      "blocks": {
+        "text_LDyAdb": {
+          "type": "text",
+          "settings": {
+            "block_color_scheme": "background-2",
+            "content_heading": "",
+            "author": "Riya Sharma",
+            "job_title": "",
+            "quote": "The toy is super sturdy and safe. Delivery was quick and the packaging was perfect.",
+            "star": "5",
+            "link_label": "",
+            "link": "",
+            "product": ""
+          }
+        },
+        "text_GAxV3G": {
+          "type": "text",
+          "settings": {
+            "block_color_scheme": "background-2",
+            "content_heading": "",
+            "author": "Amit Patel",
+            "job_title": "",
+            "quote": "Usually worried about material quality, but their toys are safe, highly recommended.",
+            "star": "5",
+            "link_label": "",
+            "link": "",
+            "product": ""
+          }
+        },
+        "text_jc69gY": {
+          "type": "text",
+          "settings": {
+            "block_color_scheme": "background-2",
+            "content_heading": "",
+            "author": "Meera Joshi",
+            "job_title": "",
+            "quote": "My daughter enjoys playing while learning new skills. Very happy with the purchase.",
+            "star": "5",
+            "link_label": "",
+            "link": "",
+            "product": ""
+          }
+        }
+      },
+      "block_order": [
+        "text_LDyAdb",
+        "text_GAxV3G",
+        "text_jc69gY"
+      ],
+      "disabled": true,
+      "custom_css": [],
+      "name": "t:sections.testimonials.presets.name",
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "bg_image": "shopify://shop_images/1920x1080-white-solid-color-background.jpg",
+        "title": "Loved by Parents & Kids",
+        "heading_size": "h1",
+        "sub_heading": "",
+        "description": "Real reviews from happy families who trust our products for safety and fun.",
+        "button_label": "",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "color_scheme": "background-1",
+        "testimonial_text_alignment": "left",
+        "testimonial_style": "style1",
+        "padding_top": 0,
+        "padding_bottom": 36,
+        "custom_class_name": "",
+        "desktop_column": 3,
+        "laptop_column": 3,
+        "tablet_column": 2,
+        "mobile_column": 1,
+        "centered_slide": false,
+        "swiper_pagination": false,
+        "swiper_navigation": false,
+        "auto_play": 0
+      }
+    },
+    "featured_blog_GTxX7h": {
+      "type": "featured-blog",
+      "name": "t:sections.featured-blog.presets.name",
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "title": "TITEPO TRENDS",
+        "heading_size": "h1",
+        "sub_heading": "Latest News",
+        "description": "Discover trending return gifts, birthday party favors, personalized hampers, and creative gifting ideas for every celebration.",
+        "button_label": "",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "blog": "blog-posts",
+        "post_limit": 3,
+        "columns_desktop": 3,
+        "color_scheme": "background-1",
+        "show_image": true,
+        "show_date": true,
+        "show_author": false,
+        "show_excerpts": true,
+        "show_button": false,
+        "enable_comments": false,
+        "show_view_all": true,
+        "block_banner_style": "grid-style",
+        "content_width": "50/50",
+        "lap_content_width": "40/60",
+        "overlay_style_height": 400,
+        "overlay_opacity": "0.5",
+        "padding_top": 36,
+        "padding_bottom": 36,
+        "custom_class_name": "",
+        "swiper_enable": true,
+        "desktop_column": 3,
+        "laptop_column": 3,
+        "tablet_column": 3,
+        "mobile_column": 1,
+        "swiper_pagination": false,
+        "swiper_navigation": false,
+        "auto_play": 0,
+        "swipe_on_mobile": true,
+        "arrow_on_mobile": false,
+        "columns_mobile": "1"
+      }
+    },
+    "1777276285148b63e8": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_b60ca75_DdGhkM": {
+          "type": "ai_gen_block_b60ca75",
+          "settings": {
+            "desktop_width_percent": 90,
+            "columns_desktop": 4,
+            "columns_tablet": 2,
+            "columns_mobile": "1",
+            "card_gap": 20,
+            "section_padding": 20,
+            "card_background": "#ffffff",
+            "card_padding": 20,
+            "card_border_radius": 12,
+            "shadow_opacity": 0.1,
+            "shadow_vertical": 4,
+            "shadow_blur": 12,
+            "hover_lift": 4,
+            "logo_max_width": 120,
+            "logo_spacing": 16,
+            "text_alignment": "center",
+            "title_size": 20,
+            "title_color": "#000000",
+            "title_spacing": 8,
+            "description_size": 14,
+            "description_color": "#666666",
+            "card_1_logo": "shopify://shop_images/express-delivery_2.png",
+            "card_1_title": "Free shipping",
+            "card_1_description": "Get your favorite products delivered",
+            "card_2_logo": "shopify://shop_images/turn-back_1.png",
+            "card_2_title": "Instant Refund",
+            "card_2_description": "Refund if the product is not as the picture",
+            "card_3_logo": "shopify://shop_images/24-hours-support_1.png",
+            "card_3_title": "24h Support",
+            "card_3_description": "Call us anytime if you need any assistance",
+            "card_4_logo": "shopify://shop_images/credit-card_1.png",
+            "card_4_title": "Secure Payments",
+            "card_4_description": "Shop securely and pay with your bank"
+          },
+          "blocks": {}
+        },
+        "ai_gen_block_b293c8f_4Ckwgq": {
+          "type": "ai_gen_block_b293c8f",
+          "settings": {
+            "desktop_width_percent": 100,
+            "section_padding": 40,
+            "background_color": "#ffffff",
+            "title": "<p><strong>Our duties and promises to You and Your children</strong></p>",
+            "title_size": 32,
+            "title_color": "#121212",
+            "title_bottom_spacing": 16,
+            "description": "<p>We believe that exceptional service builds lasting relationships, and we are committed to exceeding your expectations at every step. From the moment you visit our website to the safe and timely delivery of complete kids’ gifting solutions across India, we strive to create a seamless, enjoyable, and memorable shopping experience for you and your family. Our biggest concern is to satisfy our customers. We take all responsibility for your children’s happiness and safety. We treat your children as ours, so do not worry about a thing while shopping with us. </p>",
+            "description_size": 16,
+            "description_color": "#121212",
+            "description_bottom_spacing": 20,
+            "cards_title": "<p><strong>Why choose Titepo, India’s best online toy-selling website? </strong></p>",
+            "cards_title_size": 32,
+            "cards_title_color": "#121212",
+            "cards_title_bottom_spacing": 24,
+            "text_alignment": "center",
+            "header_spacing": 40,
+            "button_background_color": "#a67d44",
+            "button_text_color": "#ffffff",
+            "card_gap": 20,
+            "columns_mobile": "1",
+            "card_background_color": "#ffffff",
+            "card_padding": 30,
+            "card_border_radius": 8,
+            "card_border_width": 0,
+            "card_border_color": "#e0e0e0",
+            "card_title_size": 20,
+            "card_title_color": "#a67d44",
+            "card_title_bottom_spacing": 12,
+            "card_text_size": 14,
+            "card_text_color": "#121212",
+            "card_text_alignment": "left",
+            "card_1_title": "<p><strong>Handpicked Collection </strong></p>",
+            "card_1_text": "<p>Our team carefully selects every toy in our collection to ensure it meets the highest standards of quality, safety, and entertainment. We believe toys should inspire creativity, spark imagination, and encourage learning through play. That’s why our collection features a wide variety of engaging and educational products designed to bring joy to every child. </p>",
+            "card_2_title": "<p><strong>Fast & Reliable Dispatch </strong></p>",
+            "card_2_text": "<p>We understand the excitement of receiving a new toy, and we make it a priority to deliver that joy quickly. Orders are dispatched on the next business day, ensuring your products reach you as soon as possible. </p>",
+            "card_3_title": "<p><strong>Dedicated Customer Support </strong></p>",
+            "card_3_text": "<p>Whether you have a question, need assistance, or simply want to share your feedback, our friendly support team is always ready to help. We are committed to providing prompt, reliable, and personalized support to make your experience with Titepo’s smooth and delightful. </p>",
+            "card_4_title": "<p><strong>Join Our Community</strong></p>",
+            "card_4_text": "<p>Become a part of our growing community of parents, guardians, and toy lovers who believe in the power of play. Follow us on social media, subscribe to our newsletter, and stay connected to discover our latest arrivals, exclusive offers, and exciting updates. </p>"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_b60ca75_DdGhkM",
+        "ai_gen_block_b293c8f_4Ckwgq"
+      ],
+      "custom_css": [
+        ".ai-feature-cards__description-arhfhttdrc0juakcyraigenblockb293c8f4ckwgq {padding-inline: 30px;}",
+        ".ai-feature-cards__card-arhfhttdrc0juakcyraigenblockb293c8f4ckwgq {padding: 0px;}",
+        ".ai-feature-cards__grid-arhfhttdrc0juakcyraigenblockb293c8f4ckwgq {margin-bottom: 20px;}",
+        "@media (min-width: 1200px) {.ai-feature-cards-arhfhttdrc0juakcyraigenblockb293c8f4ckwgq {padding-block: 30px; padding-inline: 60px; }}"
+      ],
+      "settings": {}
+    },
+    "1777466332bcfb03eb": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "17775342380b4a1e9d": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "17775342634f3936ff": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "1777881937b84aaf24": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "1777882346800e626a": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "17778823891084e09f": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_1a1e7f7_XrGPMm": {
+          "type": "ai_gen_block_1a1e7f7",
+          "disabled": true,
+          "settings": {
+            "heading": "How it works",
+            "steps_count": 4,
+            "desktop_width_percent": 100,
+            "section_padding": 40,
+            "heading_size": 32,
+            "heading_color": "#000000",
+            "arrow_style": "arrow",
+            "arrow_size": 30,
+            "arrow_color": "#000000",
+            "step_background": "#f5f5f5",
+            "step_border_radius": 12,
+            "icon_size": 80,
+            "icon_background": "#000000",
+            "icon_color": "#ffffff",
+            "step_title_size": 18,
+            "step_title_color": "#000000",
+            "step_description_size": 14,
+            "step_description_color": "#666666",
+            "step_1_title": "Choose your product",
+            "step_1_description": "Browse our collection and select the perfect item for you",
+            "step_2_title": "Place your order",
+            "step_2_description": "Add to cart and complete your purchase securely",
+            "step_3_title": "Receive your gift",
+            "step_3_description": "Get your order delivered right to your doorstep",
+            "step_4_title": "Step 4",
+            "step_4_description": "Description for step 4",
+            "step_5_title": "Step 5",
+            "step_5_description": "Description for step 5"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_1a1e7f7_XrGPMm"
+      ],
+      "settings": {}
+    },
+    "1777897502f710820f": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_2ff22a1_c8PACF": {
+          "type": "ai_gen_block_2ff22a1",
+          "settings": {
+            "title": "Choose Your Gift Bag",
+            "checkout_button_text": "Proceed to Checkout",
+            "bag_1_product": "",
+            "bag_2_product": "",
+            "bag_3_product": "",
+            "bag_4_product": "",
+            "desktop_width_percent": 100,
+            "title_size": 28,
+            "border_radius": 12,
+            "background_color": "#f9f9f9",
+            "text_color": "#000000",
+            "card_background": "#ffffff",
+            "card_border_color": "#e0e0e0",
+            "selected_border_color": "#000f9f",
+            "selected_background": "#f0f4ff",
+            "price_color": "#666666",
+            "button_color": "#000f9f",
+            "button_text_color": "#ffffff",
+            "button_hover_color": "#000000"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_2ff22a1_c8PACF"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "testimonial_with_video_9gzrqx": {
+      "type": "testimonial-with-video",
+      "blocks": {
+        "text_yeWG9n": {
+          "type": "text",
+          "settings": {
+            "author": "Column",
+            "job_title": "john",
+            "quote": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "text_F8GckP": {
+          "type": "text",
+          "settings": {
+            "author": "Column",
+            "job_title": "john",
+            "quote": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "text_fHQDex": {
+          "type": "text",
+          "settings": {
+            "author": "Column",
+            "job_title": "john",
+            "quote": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "text_yeWG9n",
+        "text_F8GckP",
+        "text_fHQDex"
+      ],
+      "disabled": true,
+      "name": "t:sections.testimonials-with-video.presets.name",
+      "settings": {
+        "page_full_width": false,
+        "page_full_width_spacing": false,
+        "title": "Testimonial",
+        "heading_size": "h1",
+        "sub_heading": "Sub Heading",
+        "description": "Use this text to share the information which you like!.",
+        "button_label": "Button label",
+        "button_link": "",
+        "button_style_secondary": false,
+        "column_alignment": "center",
+        "color_scheme": "background-1",
+        "testimonial_text_alignment": "center",
+        "video_url": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+        "padding_top": 36,
+        "padding_bottom": 36,
+        "custom_class_name": "",
+        "desktop_column": 1,
+        "tablet_column": 1,
+        "mobile_column": 1,
+        "centered_slide": false,
+        "swiper_pagination": true,
+        "swiper_navigation": false,
+        "auto_play": 0
+      }
+    }
+  },
+  "order": [
+    "de30d96f-0f15-4f71-a9e9-f10c67528af9",
+    "17793486099c11b234",
+    "collection_list_gKxz49",
+    "177728902302be9b1a",
+    "featured_collection_nMwcnb",
+    "b5409111-7e78-4033-ba28-55b68defd75e",
+    "1777295152f5a0e80c",
+    "017cf3bf-a5db-4852-9878-772ee52b1972",
+    "1779521568c88d7fae",
+    "08d1e80c-b774-4489-9993-b73bf770b745",
+    "testimonials_kTLWTx",
+    "featured_blog_GTxX7h",
+    "1777276285148b63e8",
+    "1777466332bcfb03eb",
+    "17775342380b4a1e9d",
+    "17775342634f3936ff",
+    "1777881937b84aaf24",
+    "1777882346800e626a",
+    "17778823891084e09f",
+    "1777897502f710820f",
+    "testimonial_with_video_9gzrqx"
+  ]
+}

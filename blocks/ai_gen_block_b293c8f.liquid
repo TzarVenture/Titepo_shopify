@@ -1,0 +1,622 @@
+{% doc %}
+  @prompt
+    Generate me a block where i have the following structure:
+    1 title
+    1 para, both these take full width
+    below that 4 cards with title and paragraph. give me option to change all the colors background text size etc. everything via theme editor, make 2 cards per row instead of 4 in a row, add a title below the 1st description so that there is a title for the cards, give me option to bold, hyperlink title and description, add option to bold edit text for card titles too, dont make any other changes to current block except the following:
+    i want you to add a button which allows me to open and close the titles and cards and changes it state from see more and see less, i want the button to go to the bottom of the cards for clicking see less, but the see less button is present on both top and bottom. hide the top button when user clicks see more
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+ 
+  .ai-feature-cards-{{ ai_gen_id }} {
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    padding-inline: 50px;
+    background-color: {{ block.settings.background_color }};
+    display: block;
+  }
+
+  .ai-feature-cards__title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0 0 {{ block.settings.title_bottom_spacing }}px;
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-feature-cards__description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.description_color }};
+    margin: 0 0 {{ block.settings.description_bottom_spacing }}px;
+    text-align: {{ block.settings.text_alignment }};
+  }
+  .ai-feature-cards__description-{{ ai_gen_id }} p{
+    margin-inline: 5%;
+  }
+  .ai-feature-cards__cards-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.cards_title_size }}px;
+    color: {{ block.settings.cards_title_color }};
+    margin: 0 0 {{ block.settings.cards_title_bottom_spacing }}px;
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-feature-cards__toggle-button-{{ ai_gen_id }} {
+    background-color: {{ block.settings.button_background_color }};
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .ai-feature-cards__toggle-button-{{ ai_gen_id }}:hover {
+    opacity: 0.9;
+  }
+
+  .ai-feature-cards__toggle-button-{{ ai_gen_id }}.hidden {
+    display: none;
+  }
+
+  .ai-feature-cards__collapsible-{{ ai_gen_id }} {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .ai-feature-cards__collapsible-{{ ai_gen_id }}.active {
+    max-height: 5000px;
+    margin-inline: 5%;
+  }
+
+  .ai-feature-cards__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 20px;
+    margin-bottom: 20px;
+    
+  }
+
+  .ai-feature-cards__card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background_color }};
+    padding: 0;
+    border-radius: {{ block.settings.card_border_radius }}px;
+    border: {{ block.settings.card_border_width }}px solid {{ block.settings.card_border_color }};
+  }
+
+  .ai-feature-cards__card-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.card_title_size }}px;
+    color: {{ block.settings.card_title_color }};
+    margin: 0 0 {{ block.settings.card_title_bottom_spacing }}px;
+    text-align: {{ block.settings.card_text_alignment }};
+  }
+
+  .ai-feature-cards__card-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.card_text_size }}px;
+    color: {{ block.settings.card_text_color }};
+    margin: 0;
+    text-align: {{ block.settings.card_text_alignment }};
+  }
+
+  .ai-feature-cards__title-{{ ai_gen_id }} a,
+  .ai-feature-cards__description-{{ ai_gen_id }} a,
+  .ai-feature-cards__cards-title-{{ ai_gen_id }} a,
+  .ai-feature-cards__card-title-{{ ai_gen_id }} a,
+  .ai-feature-cards__card-text-{{ ai_gen_id }} a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .ai-feature-cards__title-{{ ai_gen_id }} a:hover,
+  .ai-feature-cards__description-{{ ai_gen_id }} a:hover,
+  .ai-feature-cards__cards-title-{{ ai_gen_id }} a:hover,
+  .ai-feature-cards__card-title-{{ ai_gen_id }} a:hover,
+  .ai-feature-cards__card-text-{{ ai_gen_id }} a:hover {
+    opacity: 0.8;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-feature-cards__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_mobile }}, 1fr);
+    }
+
+    .ai-feature-cards__title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.8);
+    }
+
+    .ai-feature-cards__description-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.description_size }}px * 0.9);
+    }
+
+    }
+    .ai-feature-cards__cards-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.cards_title_size }}px * 0.85);
+    }
+
+    .ai-feature-cards__card-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.card_title_size }}px * 0.9);
+    }
+
+    .ai-feature-cards__card-text-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.card_text_size }}px * 0.9);
+    }
+  }
+{% endstyle %}
+
+<feature-cards-{{ ai_gen_id }} class="ai-feature-cards-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-feature-cards__header-{{ ai_gen_id }}">
+    {% if block.settings.title != blank %}
+      <h2 class="ai-feature-cards__title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+    {% endif %}
+    {% if block.settings.description != blank %}
+      <div class="ai-feature-cards__description-{{ ai_gen_id }}">{{ block.settings.description }}</div>
+    {% endif %}
+  </div>
+
+  <button class="ai-feature-cards__toggle-button-{{ ai_gen_id }} toggle-top" aria-expanded="false">
+    <span class="toggle-text">See more</span>
+  </button>
+
+  <div class="ai-feature-cards__collapsible-{{ ai_gen_id }}">
+    {% if block.settings.cards_title != blank %}
+      <h3 class="ai-feature-cards__cards-title-{{ ai_gen_id }}">{{ block.settings.cards_title }}</h3>
+    {% endif %}
+
+    <div class="ai-feature-cards__grid-{{ ai_gen_id }}">
+      {% for i in (1..4) %}
+        {% liquid
+          assign card_title_key = 'card_' | append: i | append: '_title'
+          assign card_text_key = 'card_' | append: i | append: '_text'
+          assign card_title = block.settings[card_title_key]
+          assign card_text = block.settings[card_text_key]
+        %}
+        <div class="ai-feature-cards__card-{{ ai_gen_id }}">
+          {% if card_title != blank %}
+            <div class="ai-feature-cards__card-title-{{ ai_gen_id }}">{{ card_title }}</div>
+          {% endif %}
+          {% if card_text != blank %}
+            <div class="ai-feature-cards__card-text-{{ ai_gen_id }}">{{ card_text }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <button class="ai-feature-cards__toggle-button-{{ ai_gen_id }} toggle-bottom hidden" aria-expanded="true">
+      <span class="toggle-text">See less</span>
+    </button>
+  </div>
+</feature-cards-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class FeatureCards{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.topButton = this.querySelector('.toggle-top');
+        this.bottomButton = this.querySelector('.toggle-bottom');
+        this.collapsible = this.querySelector('.ai-feature-cards__collapsible-{{ ai_gen_id }}');
+
+        this.topButton.addEventListener('click', () => {
+          this.collapsible.classList.add('active');
+          this.topButton.classList.add('hidden');
+          this.bottomButton.classList.remove('hidden');
+          this.topButton.setAttribute('aria-expanded', 'true');
+          this.bottomButton.setAttribute('aria-expanded', 'true');
+        });
+
+        this.bottomButton.addEventListener('click', () => {
+          this.collapsible.classList.remove('active');
+          this.topButton.classList.remove('hidden');
+          this.bottomButton.classList.add('hidden');
+          this.topButton.setAttribute('aria-expanded', 'false');
+          this.bottomButton.setAttribute('aria-expanded', 'false');
+        });
+      }
+    }
+
+    customElements.define('feature-cards-{{ ai_gen_id }}', FeatureCards{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Feature cards",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "<p>Our Features</p>"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#121212"
+    },
+    {
+      "type": "range",
+      "id": "title_bottom_spacing",
+      "label": "Title bottom spacing",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Discover what makes us special</p>"
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#121212"
+    },
+    {
+      "type": "range",
+      "id": "description_bottom_spacing",
+      "label": "Description bottom spacing",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "richtext",
+      "id": "cards_title",
+      "label": "Cards section title",
+      "default": "<p>What We Offer</p>"
+    },
+    {
+      "type": "range",
+      "id": "cards_title_size",
+      "label": "Cards title size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "cards_title_color",
+      "label": "Cards title color",
+      "default": "#121212"
+    },
+    {
+      "type": "range",
+      "id": "cards_title_bottom_spacing",
+      "label": "Cards title bottom spacing",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "header_spacing",
+      "label": "Header bottom spacing",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Toggle button"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "label": "Background color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Cards layout"
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 8,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "header",
+      "content": "Card style"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Background color",
+      "default": "#f3f3f3"
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "header",
+      "content": "Card content"
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Title size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "card_title_color",
+      "label": "Title color",
+      "default": "#121212"
+    },
+    {
+      "type": "range",
+      "id": "card_title_bottom_spacing",
+      "label": "Title bottom spacing",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "Text color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "card_text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Card 1"
+    },
+    {
+      "type": "richtext",
+      "id": "card_1_title",
+      "label": "Title",
+      "default": "<p>Free Shipping</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "card_1_text",
+      "label": "Text",
+      "default": "<p>On all orders over ₹500</p>"
+    },
+    {
+      "type": "header",
+      "content": "Card 2"
+    },
+    {
+      "type": "richtext",
+      "id": "card_2_title",
+      "label": "Title",
+      "default": "<p>Quality Guarantee</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "card_2_text",
+      "label": "Text",
+      "default": "<p>Premium materials and craftsmanship</p>"
+    },
+    {
+      "type": "header",
+      "content": "Card 3"
+    },
+    {
+      "type": "richtext",
+      "id": "card_3_title",
+      "label": "Title",
+      "default": "<p>Easy Returns</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "card_3_text",
+      "label": "Text",
+      "default": "<p>30-day hassle-free returns</p>"
+    },
+    {
+      "type": "header",
+      "content": "Card 4"
+    },
+    {
+      "type": "richtext",
+      "id": "card_4_title",
+      "label": "Title",
+      "default": "<p>24/7 Support</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "card_4_text",
+      "label": "Text",
+      "default": "<p>We're here to help anytime</p>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature cards"
+    }
+  ]
+}
+{% endschema %}

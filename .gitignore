@@ -1,0 +1,14 @@
+# Shopify CLI config and state files
+.shopify-theme.developer.json
+.shopify-theme.preview.json
+.shopify/
+
+# Log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db

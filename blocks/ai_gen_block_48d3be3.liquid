@@ -1,0 +1,909 @@
+{% doc %}
+  @prompt
+    Create a custom gift bag builder section for a Shopify page with the following features:
+    
+    1. **Product Grid with Lazy Loading**: Display all products from a collection but show only 8 products initially. As the user scrolls down, load 8 more products at a time using IntersectionObserver (infinite scroll). Each product card should show: product image, product name, price, and a "Select Bag" button.
+    
+    2. **Bag Selection Logic**: When a user clicks "Select Bag" on a product card, instead of navigating to the product page, it should:
+       - Add the product to a selected bags array (stored in JS)
+       - Highlight the selected card visually
+       - Update a floating "View Bag" bar at the bottom showing total item count and total price (e.g., "3 Items | ₹220.00")
+    
+    3. **Floating Bottom Bar**: A sticky bar fixed at the bottom of the screen showing:
+       - Left side: item count and total price (e.g., "3 Items | ₹220.00")
+       - Right side: an orange "View Bag" button
+    
+    4. **Modal (Review Your Gift Bags)**: When "View Bag" is clicked, open a centered modal overlay with:
+       - Header: "Review Your Gift Bags" with an orange background and a close (X) button
+       - Left side: list of selected products with thumbnail, name, price, and red Remove button
+       - Right side: Total price, Number of Bags input, Add a Custom Message textarea, orange Proceed to Checkout button
+       - Clicking outside or X closes the modal
+    
+    5. **Styling**: Orange color scheme (#e8630a). Rounded cards, white background, orange modal header. Smooth transitions.
+    
+    6. **Implementation**: Vanilla JavaScript only. Fully self-contained Liquid section with embedded CSS and JS. Include a collection setting so the merchant can choose which collection to display.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-gift-bag-builder-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: {{ block.settings.section_padding }}px 0;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-gift-bag-builder__container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-gift-bag-builder__header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .ai-gift-bag-builder__title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 10px;
+  }
+
+  .ai-gift-bag-builder__description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.text_color }};
+    opacity: 0.8;
+  }
+
+  .ai-gift-bag-builder__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 100px;
+  }
+
+  .ai-gift-bag-builder__card-{{ ai_gen_id }} {
+    background: #ffffff;
+    border-radius: {{ block.settings.card_radius }}px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+  }
+
+  .ai-gift-bag-builder__card-{{ ai_gen_id }}:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px);
+  }
+
+  .ai-gift-bag-builder__card-{{ ai_gen_id }}.selected {
+    border-color: {{ block.settings.primary_color }};
+    box-shadow: 0 4px 16px rgba(232, 99, 10, 0.3);
+  }
+
+  .ai-gift-bag-builder__card-image-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ai-gift-bag-builder__card-content-{{ ai_gen_id }} {
+    padding: 15px;
+  }
+
+  .ai-gift-bag-builder__card-title-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: #000000;
+  }
+
+  .ai-gift-bag-builder__card-price-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 700;
+    color: {{ block.settings.primary_color }};
+    margin-bottom: 12px;
+  }
+
+  .ai-gift-bag-builder__card-button-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 10px 20px;
+    background-color: {{ block.settings.primary_color }};
+    color: #ffffff;
+    border: none;
+    border-radius: {{ block.settings.button_radius }}px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-gift-bag-builder__card-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.primary_color | color_darken: 10 }};
+  }
+
+  .ai-gift-bag-builder__card-{{ ai_gen_id }}.selected .ai-gift-bag-builder__card-button-{{ ai_gen_id }} {
+    background-color: #28a745;
+  }
+
+  .ai-gift-bag-builder__card-{{ ai_gen_id }}.selected .ai-gift-bag-builder__card-button-{{ ai_gen_id }}:hover {
+    background-color: #218838;
+  }
+
+  .ai-gift-bag-builder__loader-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 40px;
+    font-size: 16px;
+    color: {{ block.settings.text_color }};
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-gift-bag-builder__loader-{{ ai_gen_id }}.loading {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ai-gift-bag-builder__bottom-bar-{{ ai_gen_id }} {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: all 0.3s ease;
+  }
+
+  .ai-gift-bag-builder__bottom-bar-{{ ai_gen_id }}.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .ai-gift-bag-builder__bottom-bar-info-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000000;
+  }
+
+  .ai-gift-bag-builder__bottom-bar-button-{{ ai_gen_id }} {
+    padding: 12px 30px;
+    background-color: {{ block.settings.primary_color }};
+    color: #ffffff;
+    border: none;
+    border-radius: {{ block.settings.button_radius }}px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-gift-bag-builder__bottom-bar-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.primary_color | color_darken: 10 }};
+  }
+
+  .ai-gift-bag-builder__modal-overlay-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    padding: 20px;
+  }
+
+  .ai-gift-bag-builder__modal-overlay-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ai-gift-bag-builder__modal-{{ ai_gen_id }} {
+    background: #ffffff;
+    border-radius: {{ block.settings.modal_radius }}px;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+  }
+
+  .ai-gift-bag-builder__modal-overlay-{{ ai_gen_id }}.active .ai-gift-bag-builder__modal-{{ ai_gen_id }} {
+    transform: scale(1);
+  }
+
+  .ai-gift-bag-builder__modal-header-{{ ai_gen_id }} {
+    background-color: {{ block.settings.primary_color }};
+    color: #ffffff;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ai-gift-bag-builder__modal-title-{{ ai_gen_id }} {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .ai-gift-bag-builder__modal-close-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    color: #ffffff;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-gift-bag-builder__modal-close-{{ ai_gen_id }}:hover {
+    opacity: 0.8;
+  }
+
+  .ai-gift-bag-builder__modal-body-{{ ai_gen_id }} {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .ai-gift-bag-builder__modal-left-{{ ai_gen_id }} {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+    border-right: 1px solid #e0e0e0;
+  }
+
+  .ai-gift-bag-builder__modal-right-{{ ai_gen_id }} {
+    width: 350px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ai-gift-bag-builder__modal-item-{{ ai_gen_id }} {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .ai-gift-bag-builder__modal-item-image-{{ ai_gen_id }} {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .ai-gift-bag-builder__modal-item-info-{{ ai_gen_id }} {
+    flex: 1;
+  }
+
+  .ai-gift-bag-builder__modal-item-title-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 5px;
+    color: #000000;
+  }
+
+  .ai-gift-bag-builder__modal-item-price-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 700;
+    color: {{ block.settings.primary_color }};
+    margin-bottom: 10px;
+  }
+
+  .ai-gift-bag-builder__modal-item-remove-{{ ai_gen_id }} {
+    padding: 6px 12px;
+    background-color: #dc3545;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-gift-bag-builder__modal-item-remove-{{ ai_gen_id }}:hover {
+    background-color: #c82333;
+  }
+
+  .ai-gift-bag-builder__modal-total-{{ ai_gen_id }} {
+    font-size: 20px;
+    font-weight: 700;
+    color: #000000;
+    padding: 15px 0;
+    border-top: 2px solid #e0e0e0;
+    border-bottom: 2px solid #e0e0e0;
+  }
+
+  .ai-gift-bag-builder__modal-input-group-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-gift-bag-builder__modal-label-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    color: #000000;
+  }
+
+  .ai-gift-bag-builder__modal-input-{{ ai_gen_id }} {
+    padding: 10px 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  .ai-gift-bag-builder__modal-textarea-{{ ai_gen_id }} {
+    padding: 10px 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .ai-gift-bag-builder__modal-checkout-{{ ai_gen_id }} {
+    padding: 14px 24px;
+    background-color: {{ block.settings.primary_color }};
+    color: #ffffff;
+    border: none;
+    border-radius: {{ block.settings.button_radius }}px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: auto;
+  }
+
+  .ai-gift-bag-builder__modal-checkout-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.primary_color | color_darken: 10 }};
+  }
+
+  .ai-gift-bag-builder__empty-state-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999999;
+    font-style: italic;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-gift-bag-builder__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .ai-gift-bag-builder__modal-body-{{ ai_gen_id }} {
+      flex-direction: column;
+    }
+
+    .ai-gift-bag-builder__modal-left-{{ ai_gen_id }} {
+      border-right: none;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .ai-gift-bag-builder__modal-right-{{ ai_gen_id }} {
+      width: 100%;
+    }
+
+    .ai-gift-bag-builder__bottom-bar-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 15px;
+    }
+
+    .ai-gift-bag-builder__bottom-bar-button-{{ ai_gen_id }} {
+      width: 100%;
+    }
+  }
+{% endstyle %}
+
+<gift-bag-builder-{{ ai_gen_id }} class="ai-gift-bag-builder-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-gift-bag-builder__container-{{ ai_gen_id }}">
+    {% if block.settings.title != blank %}
+      <div class="ai-gift-bag-builder__header-{{ ai_gen_id }}">
+        <h2 class="ai-gift-bag-builder__title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+        {% if block.settings.description != blank %}
+          <p class="ai-gift-bag-builder__description-{{ ai_gen_id }}">{{ block.settings.description }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="ai-gift-bag-builder__grid-{{ ai_gen_id }}" data-grid></div>
+    
+    <div class="ai-gift-bag-builder__loader-{{ ai_gen_id }}" data-loader>
+      Loading more products...
+    </div>
+  </div>
+
+  <div class="ai-gift-bag-builder__bottom-bar-{{ ai_gen_id }}" data-bottom-bar>
+    <div class="ai-gift-bag-builder__bottom-bar-info-{{ ai_gen_id }}" data-bar-info>
+      0 Items | {{ 0 | money }}
+    </div>
+    <button class="ai-gift-bag-builder__bottom-bar-button-{{ ai_gen_id }}" data-view-bag-btn>
+      View Bag
+    </button>
+  </div>
+
+  <div class="ai-gift-bag-builder__modal-overlay-{{ ai_gen_id }}" data-modal-overlay>
+    <div class="ai-gift-bag-builder__modal-{{ ai_gen_id }}">
+      <div class="ai-gift-bag-builder__modal-header-{{ ai_gen_id }}">
+        <h3 class="ai-gift-bag-builder__modal-title-{{ ai_gen_id }}">Review Your Gift Bags</h3>
+        <button class="ai-gift-bag-builder__modal-close-{{ ai_gen_id }}" data-modal-close aria-label="Close modal">
+          &times;
+        </button>
+      </div>
+      <div class="ai-gift-bag-builder__modal-body-{{ ai_gen_id }}">
+        <div class="ai-gift-bag-builder__modal-left-{{ ai_gen_id }}" data-modal-items>
+          <div class="ai-gift-bag-builder__empty-state-{{ ai_gen_id }}">
+            No items selected yet
+          </div>
+        </div>
+        <div class="ai-gift-bag-builder__modal-right-{{ ai_gen_id }}">
+          <div class="ai-gift-bag-builder__modal-total-{{ ai_gen_id }}" data-modal-total>
+            Total: {{ 0 | money }}
+          </div>
+          <div class="ai-gift-bag-builder__modal-input-group-{{ ai_gen_id }}">
+            <label class="ai-gift-bag-builder__modal-label-{{ ai_gen_id }}">Number of Bags</label>
+            <input 
+              type="number" 
+              class="ai-gift-bag-builder__modal-input-{{ ai_gen_id }}" 
+              data-bags-input
+              min="1"
+              value="1"
+            >
+          </div>
+          <div class="ai-gift-bag-builder__modal-input-group-{{ ai_gen_id }}">
+            <label class="ai-gift-bag-builder__modal-label-{{ ai_gen_id }}">Add a Custom Message</label>
+            <textarea 
+              class="ai-gift-bag-builder__modal-textarea-{{ ai_gen_id }}" 
+              data-message-input
+              placeholder="Enter your custom message here..."
+            ></textarea>
+          </div>
+          <button class="ai-gift-bag-builder__modal-checkout-{{ ai_gen_id }}" data-checkout-btn>
+            Proceed to Checkout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</gift-bag-builder-{{ ai_gen_id }}>
+
+<script>
+(function() {
+  class GiftBagBuilder{{ ai_gen_id }} extends HTMLElement {
+    constructor() {
+      super();
+      this.selectedBags = [];
+      this.allProducts = [];
+      this.displayedCount = 0;
+      this.productsPerPage = 8;
+      this.isLoading = false;
+      this.observer = null;
+    }
+
+    connectedCallback() {
+      this.grid = this.querySelector('[data-grid]');
+      this.loader = this.querySelector('[data-loader]');
+      this.bottomBar = this.querySelector('[data-bottom-bar]');
+      this.barInfo = this.querySelector('[data-bar-info]');
+      this.viewBagBtn = this.querySelector('[data-view-bag-btn]');
+      this.modalOverlay = this.querySelector('[data-modal-overlay]');
+      this.modalClose = this.querySelector('[data-modal-close]');
+      this.modalItems = this.querySelector('[data-modal-items]');
+      this.modalTotal = this.querySelector('[data-modal-total]');
+      this.bagsInput = this.querySelector('[data-bags-input]');
+      this.messageInput = this.querySelector('[data-message-input]');
+      this.checkoutBtn = this.querySelector('[data-checkout-btn]');
+
+      this.fetchProducts();
+      this.setupEventListeners();
+      this.setupIntersectionObserver();
+    }
+
+    async fetchProducts() {
+      const collectionHandle = '{{ block.settings.collection.handle }}';
+      if (!collectionHandle) {
+        this.grid.innerHTML = '<p style="text-align: center; padding: 40px;">Please select a collection in the theme editor.</p>';
+        return;
+      }
+
+      try {
+        const response = await fetch(`/collections/${collectionHandle}/products.json?limit=250`);
+        const data = await response.json();
+        this.allProducts = data.products;
+        this.loadMoreProducts();
+      } catch (error) {
+        console.error('Error fetching products:', error);
+        this.grid.innerHTML = '<p style="text-align: center; padding: 40px;">Error loading products.</p>';
+      }
+    }
+
+    loadMoreProducts() {
+      if (this.isLoading || this.displayedCount >= this.allProducts.length) {
+        return;
+      }
+
+      this.isLoading = true;
+      this.loader.classList.add('loading');
+
+      const nextProducts = this.allProducts.slice(
+        this.displayedCount,
+        this.displayedCount + this.productsPerPage
+      );
+
+      nextProducts.forEach(product => {
+        this.grid.appendChild(this.createProductCard(product));
+      });
+
+      this.displayedCount += nextProducts.length;
+      this.isLoading = false;
+      this.loader.classList.remove('loading');
+
+      if (this.displayedCount >= this.allProducts.length) {
+        this.observer.disconnect();
+      }
+    }
+
+    createProductCard(product) {
+      const card = document.createElement('div');
+      card.className = 'ai-gift-bag-builder__card-{{ ai_gen_id }}';
+      card.dataset.productId = product.id;
+
+      const imageUrl = product.images[0] ? product.images[0].src : '';
+      const price = product.variants[0].price;
+
+      card.innerHTML = `
+        <img 
+          src="${imageUrl}" 
+          alt="${product.title}" 
+          class="ai-gift-bag-builder__card-image-{{ ai_gen_id }}"
+          loading="lazy"
+        >
+        <div class="ai-gift-bag-builder__card-content-{{ ai_gen_id }}">
+          <h3 class="ai-gift-bag-builder__card-title-{{ ai_gen_id }}">${product.title}</h3>
+          <div class="ai-gift-bag-builder__card-price-{{ ai_gen_id }}">${this.formatMoney(price)}</div>
+          <button class="ai-gift-bag-builder__card-button-{{ ai_gen_id }}" data-select-btn>
+            Select Bag
+          </button>
+        </div>
+      `;
+
+      const selectBtn = card.querySelector('[data-select-btn]');
+      selectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleBagSelection(product, card);
+      });
+
+      return card;
+    }
+
+    toggleBagSelection(product, card) {
+      const existingIndex = this.selectedBags.findIndex(bag => bag.id === product.id);
+
+      if (existingIndex > -1) {
+        this.selectedBags.splice(existingIndex, 1);
+        card.classList.remove('selected');
+        card.querySelector('[data-select-btn]').textContent = 'Select Bag';
+      } else {
+        this.selectedBags.push(product);
+        card.classList.add('selected');
+        card.querySelector('[data-select-btn]').textContent = 'Selected ✓';
+      }
+
+      this.updateBottomBar();
+    }
+
+    updateBottomBar() {
+      const totalItems = this.selectedBags.length;
+      const totalPrice = this.selectedBags.reduce((sum, bag) => sum + parseFloat(bag.variants[0].price), 0);
+
+      this.barInfo.textContent = `${totalItems} Item${totalItems !== 1 ? 's' : ''} | ${this.formatMoney(totalPrice * 100)}`;
+
+      if (totalItems > 0) {
+        this.bottomBar.classList.add('visible');
+      } else {
+        this.bottomBar.classList.remove('visible');
+      }
+    }
+
+    updateModal() {
+      if (this.selectedBags.length === 0) {
+        this.modalItems.innerHTML = '<div class="ai-gift-bag-builder__empty-state-{{ ai_gen_id }}">No items selected yet</div>';
+        this.modalTotal.textContent = 'Total: {{ 0 | money }}';
+        return;
+      }
+
+      const totalPrice = this.selectedBags.reduce((sum, bag) => sum + parseFloat(bag.variants[0].price), 0);
+
+      this.modalItems.innerHTML = this.selectedBags.map(bag => {
+        const imageUrl = bag.images[0] ? bag.images[0].src : '';
+        return `
+          <div class="ai-gift-bag-builder__modal-item-{{ ai_gen_id }}" data-bag-id="${bag.id}">
+            <img 
+              src="${imageUrl}" 
+              alt="${bag.title}" 
+              class="ai-gift-bag-builder__modal-item-image-{{ ai_gen_id }}"
+            >
+            <div class="ai-gift-bag-builder__modal-item-info-{{ ai_gen_id }}">
+              <h4 class="ai-gift-bag-builder__modal-item-title-{{ ai_gen_id }}">${bag.title}</h4>
+              <div class="ai-gift-bag-builder__modal-item-price-{{ ai_gen_id }}">${this.formatMoney(bag.variants[0].price)}</div>
+              <button class="ai-gift-bag-builder__modal-item-remove-{{ ai_gen_id }}" data-remove-btn="${bag.id}">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      this.modalTotal.textContent = `Total: ${this.formatMoney(totalPrice * 100)}`;
+
+      this.modalItems.querySelectorAll('[data-remove-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const productId = parseInt(btn.dataset.removeBtn);
+          this.removeBag(productId);
+        });
+      });
+    }
+
+    removeBag(productId) {
+      const index = this.selectedBags.findIndex(bag => bag.id === productId);
+      if (index > -1) {
+        this.selectedBags.splice(index, 1);
+        
+        const card = this.grid.querySelector(`[data-product-id="${productId}"]`);
+        if (card) {
+          card.classList.remove('selected');
+          card.querySelector('[data-select-btn]').textContent = 'Select Bag';
+        }
+
+        this.updateBottomBar();
+        this.updateModal();
+      }
+    }
+
+    setupEventListeners() {
+      this.viewBagBtn.addEventListener('click', () => {
+        this.updateModal();
+        this.modalOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      });
+
+      this.modalClose.addEventListener('click', () => {
+        this.closeModal();
+      });
+
+      this.modalOverlay.addEventListener('click', (e) => {
+        if (e.target === this.modalOverlay) {
+          this.closeModal();
+        }
+      });
+
+      this.checkoutBtn.addEventListener('click', () => {
+        this.proceedToCheckout();
+      });
+    }
+
+    closeModal() {
+      this.modalOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async proceedToCheckout() {
+      if (this.selectedBags.length === 0) {
+        alert('Please select at least one bag');
+        return;
+      }
+
+      const numberOfBags = parseInt(this.bagsInput.value) || 1;
+      const customMessage = this.messageInput.value;
+
+      const formData = {
+        items: this.selectedBags.map(bag => ({
+          id: bag.variants[0].id,
+          quantity: numberOfBags
+        }))
+      };
+
+      if (customMessage) {
+        formData.attributes = {
+          'Custom Message': customMessage
+        };
+      }
+
+      try {
+        const response = await fetch('/cart/add.js', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        });
+
+        if (response.ok) {
+          window.location.href = '/cart';
+        } else {
+          alert('Error adding items to cart. Please try again.');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error adding items to cart. Please try again.');
+      }
+    }
+
+    setupIntersectionObserver() {
+      this.observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !this.isLoading) {
+            this.loadMoreProducts();
+          }
+        });
+      }, {
+        rootMargin: '100px'
+      });
+
+      this.observer.observe(this.loader);
+    }
+
+    formatMoney(cents) {
+      const amount = cents / 100;
+      return new Intl.NumberFormat('{{ localization.country.currency.iso_code }}', {
+        style: 'currency',
+        currency: '{{ cart.currency.iso_code }}'
+      }).format(amount);
+    }
+  }
+
+  customElements.define('gift-bag-builder-{{ ai_gen_id }}', GiftBagBuilder{{ ai_gen_id }});
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Gift bag builder",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Build Your Custom Gift Bag"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Select your favorite products to create the perfect gift bag"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "primary_color",
+      "label": "Primary color",
+      "default": "#e8630a"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 20,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "modal_radius",
+      "label": "Modal border radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Gift bag builder"
+    }
+  ]
+}
+{% endschema %}
