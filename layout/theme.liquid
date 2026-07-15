@@ -405,14 +405,14 @@
         },
         moneyFormat: {{ shop.money_format | json }}        
       };      
-        function debounce(func, timeout = 300){
+      function debounce(func, timeout = 300){
         let timer;
         return (...args) => {
         clearTimeout(timer);
         timer = setTimeout(() => { func.apply(this, args); }, timeout);
       };
       }   
-      new WOW().init();
+      new WOW({ mobile: false }).init();
     </script>
     {%- if settings.predictive_search_enabled -%}
       <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
